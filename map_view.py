@@ -6,13 +6,14 @@ Fan (assumption): a listener with >= 10 streams of songs by artists from the cho
 Fan %  = fans in listener country C / all listeners in C
 Run:   python map_view.py   then open http://127.0.0.1:8050
 """
+import os
 import sqlite3
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 from dash import Dash, dcc, html, Input, Output, State, ctx
 
-DB = "spotify_dashboard.db"
+DB = os.path.join(os.path.dirname(__file__), "data", "spotify_dashboard.db")
 FAN_MIN_STREAMS = 10     # streams needed to count as a fan
 MIN_LISTENERS = 30       # countries with fewer listeners are not coloured
 
@@ -55,6 +56,7 @@ def fan_table(artist_cc):
 
 
 app = Dash(__name__)
+server = app.server          # used by gunicorn on Render
 app.title = "Where are the fans?"
 app.layout = html.Div(style={"fontFamily": "Arial", "maxWidth": "1200px", "margin": "auto", "padding": "16px"}, children=[
     html.H2("Where are the overseas fans?", style={"marginBottom": "4px"}),
