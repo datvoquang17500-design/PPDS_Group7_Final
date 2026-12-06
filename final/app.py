@@ -6,8 +6,8 @@ Decision: which country to launch a new artist group in, with which genre, and w
 Flow: 1 choose artist country X -> 2 map shows fans of X-music by listener country
       -> 3 click a country C -> genre bar (What) and timeline (When) show X-music in C.
 
-Run:    python app.py                then open http://127.0.0.1:8050
-Render: gunicorn app:server
+Run:    python final/app.py      then open http://127.0.0.1:8050
+Render: gunicorn --chdir final app:server
 """
 from dash import Dash, html
 

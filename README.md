@@ -5,26 +5,27 @@
 
 | View | Question | Owner | File |
 |---|---|---|---|
-| Map | **Where** are the overseas fans? | David | `map_view.py` |
-| Genre bar chart | **What** genre do they listen to? | Rika | `genre_bar.py` |
-| Monthly timeline | **When** do they listen most? | Kenzion | `monthly_timeline.py` |
+| Map | **Where** are the overseas fans? | David | `final/map_view.py` |
+| Genre bar chart | **What** genre do they listen to? | Rika | `final/genre_bar.py` |
+| Monthly timeline | **When** do they listen most? | Kenzion | `final/monthly_timeline.py` |
 
-**Full dashboard:** `app.py` combines the 3 views. Choosing an artist country X and clicking a country C on the map updates the genre bar and the timeline for X-music in C.
+**Full dashboard:** `final/app.py` combines the 3 views. Choosing an artist country X and clicking a country C on the map updates the genre bar and the timeline for X-music in C.
 
 ## Run locally
 ```bash
 pip install -r requirements.txt
-python app.py               # full dashboard, open http://127.0.0.1:8050
-python map_view.py          # (or genre_bar.py / monthly_timeline.py) one view alone
+python final/app.py         # full dashboard, open http://127.0.0.1:8050
+python final/map_view.py    # (or genre_bar.py / monthly_timeline.py) one view alone
 ```
 
 ## Deploy on Render
 - Build command: `pip install -r requirements.txt`
-- Start command: `gunicorn app:server`
+- Start command: `gunicorn --chdir final app:server`
 
 ## Folders
 | Folder | Content |
 |---|---|
+| `final/` | the final code: `app.py` (full dashboard) + the 3 views |
 | `data/` | `spotify_dashboard.db` (SQLite, 5 tables) |
 | `scripts/` | `generate_data.py`, which rebuilds the database |
 | `sql/` | SQL queries to verify the numbers on screen |

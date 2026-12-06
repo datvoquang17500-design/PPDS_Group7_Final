@@ -1,6 +1,6 @@
 """View 3 · WHEN — Team 7 dashboard.
 
-Run from the repository root: python monthly_timeline.py
+Run: python final/monthly_timeline.py
 Integration: add timeline_layout() to the shared Dash layout, then call
 register_timeline_callbacks(app). Uses the map's artist-cc and selected-cc IDs.
 """
@@ -13,7 +13,7 @@ from functools import lru_cache
 import pandas as pd
 import plotly.graph_objects as go
 
-DB = Path(__file__).resolve().parent / "data" / "spotify_dashboard.db"
+DB = Path(__file__).resolve().parent.parent / "data" / "spotify_dashboard.db"
 BLUE = "#168BCC"
 PEAK = "#D9534F"
 

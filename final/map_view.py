@@ -13,7 +13,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 from dash import Dash, dcc, html, Input, Output, State, ctx
 
-DB = os.path.join(os.path.dirname(__file__), "data", "spotify_dashboard.db")
+DB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "spotify_dashboard.db")
 FAN_MIN_STREAMS = 10     # streams needed to count as a fan
 MIN_LISTENERS = 30       # countries with fewer listeners are not coloured
 

@@ -14,7 +14,7 @@ import pandas as pd
 import plotly.express as px
 from dash import Dash, Input, Output, ctx, dcc, html
 
-DB = Path(__file__).resolve().parent / "data" / "spotify_dashboard.db"
+DB = Path(__file__).resolve().parent.parent / "data" / "spotify_dashboard.db"
 
 # Streams per listener country x artist country x genre (one query, filtered in pandas)
 with closing(sqlite3.connect(DB)) as connection:
