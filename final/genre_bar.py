@@ -1,7 +1,7 @@
 """View 2 · WHAT (Rika) — Team 7 dashboard
 Question: Which genre do listeners in the selected country stream most?
 
-Standalone:  python genre_bar.py   (country dropdown, all music)
+Standalone:  python final/genre_bar.py   (country dropdown, all music)
 Integration: genre_layout() + register_genre_callbacks(app).
              Reads the map's artist-cc (artist country X) and selected-cc (listener country C),
              and shows the genres of X-music streamed in C.
@@ -32,6 +32,8 @@ with closing(sqlite3.connect(DB)) as connection:
         connection,
     )
 name_of = dict(zip(df.listener_cc, df.country))
+with closing(sqlite3.connect(DB)) as connection:
+    name_of.update(dict(connection.execute("SELECT country_code, country_name FROM Country").fetchall()))
 
 
 def global_share(data):
@@ -54,15 +56,13 @@ def make_figure(filtered_df, benchmark, title_place, selected_genre=None, benchm
         color="percentage",
         orientation="h",
         custom_data=["counts"],
-        text=summary.apply(lambda r: f"{r.percentage:.1f}% ({r.counts:,})", axis=1),
-        title=f"Genre Distribution in {title_place} (Total: {total_count:,} streams)",
+        title=title_place if title_place.startswith("<b>") else f"Genre Distribution in {title_place} (Total: {total_count:,} streams)",
         labels={"percentage": "Streaming Proportion (%)", "genre": "Genre"},
-        color_continuous_scale=["#C7EEFF", "#168BCC"],
+        color_continuous_scale=["#C8E6C9", "#2E9E5B"],
     )
     max_x = max(summary["percentage"].max() if len(summary) else 0, 50)
     fig.update_traces(
         cliponaxis=False,
-        textposition="outside",
         hovertemplate=(
             "<b>%{y}</b><br>Streaming proportion: %{x:.2f}%"
             "<br>Streams: %{customdata[0]:,}<extra></extra>"
@@ -119,10 +119,12 @@ def register_genre_callbacks(app):
         benchmark = global_share(x_music)          # X-music in ALL listener countries
         if listener_cc:
             filtered = x_music[x_music["listener_cc"] == listener_cc]
-            place = f"{name_of.get(listener_cc, listener_cc)} · {name_of.get(artist_cc, artist_cc)} music"
+            where = name_of.get(listener_cc, listener_cc)
         else:
             filtered = x_music
-            place = f"all countries · {name_of.get(artist_cc, artist_cc)} music"
+            where = "all countries"
+        place = (f"<b>{name_of.get(artist_cc, artist_cc)}'s Song Distribution in {where}</b>"
+                 f"<br><sup>Total: {int(filtered['counts'].sum()):,} streams · hover a bar for details</sup>")
         return make_figure(filtered, benchmark, place, selected_genre, "All countries")
 
 

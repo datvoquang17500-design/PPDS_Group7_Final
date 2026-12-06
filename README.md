@@ -1,4 +1,4 @@
-# PPDS Group 7 – Final Dashboard
+# PPDS Group 7 – Global Music Trend Distribution
 
 **User:** Director A, Director of International Growth at a music company. The President's target is +30% international market.
 **Decision:** which country to launch a new artist group in, with which genre, and when to promote.
@@ -35,16 +35,16 @@ python final/map_view.py    # (or genre_bar.py / monthly_timeline.py) one view a
 | Table | Rows | Source |
 |---|---|---|
 | Country | 30 | ISO-3 codes |
-| Artist | 503 | REAL artists, from Kaggle "Top Spotify Songs in 73 Countries" |
-| Song | 2,316 | REAL songs: chart file + Kaggle "30000 Spotify Songs" |
+| Artist | 506 | REAL artists, from Kaggle "Top Spotify Songs in 73 Countries" |
+| Song | 2,447 | REAL songs: chart file + Kaggle "30000 Spotify Songs" |
 | Listener | 3,480 | synthetic |
-| Streaming | 474,218 | synthetic, year 2024 |
+| Streaming | 547,228 | synthetic, Jan 2024 – Nov 2026 |
 
 Rebuild the database: `python scripts/generate_data.py universal_top_spotify_songs.csv spotify_songs.csv data/spotify_dashboard.db csv`
 (The two Kaggle files are too large for the repo, so download them from Kaggle.)
 
 ### Assumptions
-- **Fan:** a listener with 10 or more streams of songs by artists from the selected country (whole year).
+- **Fan:** a listener with 8 or more streams of songs by artists from the selected country (Jan 2024 – Nov 2026).
 - **Artist home country:** hand-labelled for big global artists (the `MANUAL` list in `generate_data.py`). Other artists get the country where they chart the most. Artists from countries outside our 30 are left out.
 - **Genre:** taken from Kaggle "30000 Spotify Songs" when the artist is in it. Otherwise it is estimated from audio features (speechiness → rap, energy + danceability → edm, …). Artists from Latin countries are labelled latin.
 - **Listeners and streams are synthetic.** They follow a built-in story, and songs that really charted in a country are picked more often there.
@@ -53,7 +53,8 @@ Rebuild the database: `python scripts/generate_data.py universal_top_spotify_son
 ### Check values (SQL in `sql/`)
 | File | Checks | Expected (KOR music, VNM listeners) |
 |---|---|---|
-| `verify_vietnam.sql` | map fan % | 58.7% (88/150) |
-| `verify_genre_bar.sql` | genre bar for one artist country × listener country | pop 1,700 (81.0%) |
-| `verify_genre_by_country.sql` | genre by listener country, all music | VNM pop 11,009 (55.6%) |
-| `verify_genre_bar_simple.sql` | genre across all data | pop 176,257 (37.2%) |
+| `verify_vietnam.sql` | map % fans | 58.7% (88/150) |
+| `verify_genre_bar.sql` | genre bar | pop 2,465 (83.7%), total 2,944 |
+| `verify_timeline.sql` | timeline, monthly 2025 | Jun 81 listeners, 80 fans by end of June |
+| `verify_genre_by_country.sql` | genre by listener country, all music | VNM pop 13,954 (57.4%) |
+| `verify_genre_bar_simple.sql` | genre across all data | pop 202,560 (37.0%) |

@@ -15,7 +15,7 @@ Assumptions (write these in the README):
     the artist charts most (only countries in our 30-country list are kept).
   - Genre: from the old Kaggle file when the artist is in it; otherwise estimated from audio
     features (speechiness -> rap, energy+danceability -> edm, ...). Latin-country artists = latin.
-  - Listeners and streams are synthetic, year 2024. Songs released after 2024 are left out.
+  - Listeners and streams are synthetic, Jan 2024 - Nov 2026. Songs released after Nov 2026 are left out.
 
 Run:  python generate_data.py universal_top_spotify_songs.csv spotify_songs.csv spotify_dashboard.db csv_folder
 """
@@ -25,7 +25,8 @@ import pandas as pd
 
 random.seed(7)
 CHART, KAGGLE, OUT, CSV_DIR = sys.argv[1:5]
-YEAR = 2024
+YEARS = {2024: 1.0, 2025: 1.3, 2026: 1.6}   # listening grows each year
+LAST_DAY = "2026-11-30"                      # data ends here
 
 # ---------------- Countries (30) ----------------
 COUNTRIES = [  # iso2, iso3, name, region, listeners
@@ -176,14 +177,14 @@ for aid, (name, r) in enumerate(art.iterrows(), start=1):
     sub = sub.assign(d=sub.spotify_id.map(rows.spotify_id.value_counts()))
     for _, s in sub.sort_values("d", ascending=False).iterrows():
         rel = fix_date(s.album_release_date)
-        if not rel or rel > f"{YEAR}-12-31" or s.duration_ms < 60000: continue
+        if not rel or rel > LAST_DAY or s.duration_ms < 60000: continue
         g = kaggle_genre.get(name) or rule_genre(r.home, s)
         songs[s.spotify_id] = (s.spotify_id, s["name"], aid, g, round(s.duration_ms / 1000), rel)
         song_chart[s.spotify_id] = days_song.loc[s.spotify_id].to_dict()
         if sum(1 for v in songs.values() if v[2] == aid) >= 6: break
     for _, s in kg[kg.track_artist == name].sort_values("track_popularity", ascending=False).head(3).iterrows():
         rel = fix_date(s.track_album_release_date)
-        if s.track_id in songs or not rel or rel > f"{YEAR}-12-31": continue
+        if s.track_id in songs or not rel or rel > LAST_DAY: continue
         songs[s.track_id] = (s.track_id, s.track_name, aid, s.playlist_genre, round(s.duration_ms / 1000), rel)
         song_chart[s.track_id] = {}
 artists = [a_ for a_ in artists if any(s[2] == a_[0] for s in songs.values())]
@@ -224,18 +225,20 @@ def song_pool(L, A):
     return pool_cache[(L, A)]
 
 streams = []
+PERIODS = [(y, m) for y in YEARS for m in range(1, 13) if f"{y}-{m:02d}-01" <= LAST_DAY]
 for lid, _, _, L in listeners:
     mw = month_weights(L)
+    pw = [YEARS[y] * mw[m - 1] for y, m in PERIODS]
     for A in HOMES:
         if random.random() < fan_target(L, A):
-            n = random.randint(12, 35)                       # fan: 10+ streams
+            n = random.randint(15, 45)                       # fan: 8+ streams
         else:
-            n = random.choice([0, 0, 0, 1, 2, 3, 5, 7])      # casual: always below 10
+            n = random.choice([0, 0, 0, 1, 2, 3, 5, 7])      # casual: always below 8
         if not n: continue
         p, w = song_pool(L, A)
         for _ in range(n):
-            m = random.choices(range(1, 13), weights=mw)[0]
-            d = date(YEAR, m, random.randint(1, 28))
+            y, m = random.choices(PERIODS, weights=pw)[0]
+            d = date(y, m, random.randint(1, 28))
             for s in random.choices(p, weights=w, k=10):     # a song already released on that day
                 if s[5] <= d.isoformat(): break
             else:

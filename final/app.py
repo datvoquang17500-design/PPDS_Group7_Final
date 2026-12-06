@@ -17,15 +17,17 @@ from monthly_timeline import timeline_layout, register_timeline_callbacks
 
 app = Dash(__name__)
 server = app.server          # used by gunicorn on Render
-app.title = "Team 7 · Where, What, When"
+app.title = "Global Music Trend Distribution"
 
 app.layout = html.Div(style={"fontFamily": "Arial", "maxWidth": "1280px", "margin": "auto", "padding": "16px"}, children=[
-    html.H2("Where should we launch our next artist group overseas?", style={"marginBottom": "4px"}),
+    html.H1("GLOBAL MUSIC TREND DISTRIBUTION", style={"marginBottom": "2px", "color": "#145A32", "letterSpacing": "1px"}),
+    html.Div("Where should we launch our next artist group overseas, with which genre, and when?",
+             style={"fontSize": "17px", "marginBottom": "4px"}),
     html.Div(f"Fan = listener with ≥{FAN_MIN_STREAMS} streams of songs by artists from the selected country · "
-             "real songs & artists, synthetic listeners & streams (2024)",
+             "real songs & artists, synthetic listeners & streams (Jan 2024 – Nov 2026)",
              style={"color": "#666", "marginBottom": "12px"}),
     map_controls(),
-    html.H3("1 · Where are the overseas fans?", style={"margin": "8px 0 0"}),
+    html.H3("Where are the overseas fans?", style={"margin": "8px 0 0"}),
     map_layout(),
     html.Div(style={"display": "grid", "gridTemplateColumns": "1fr 1fr", "gap": "16px", "marginTop": "8px"}, children=[
         genre_layout(),
