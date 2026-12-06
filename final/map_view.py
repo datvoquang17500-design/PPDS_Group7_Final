@@ -11,7 +11,7 @@ import sqlite3
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
-from dash import Dash, dcc, html, Input, Output, State, ctx
+from dash import ALL, Dash, dcc, html, Input, Output, State, ctx
 
 DB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "spotify_dashboard.db")
 FAN_MIN_STREAMS = 8      # streams needed to count as a fan
@@ -72,12 +72,15 @@ def map_controls():
     ])
 
 
+def top5_row():
+    return html.Div(id="top5", style={"display": "flex", "gap": "10px", "margin": "4px 0 8px"})
+
+
 def map_layout():
     """Top 5 row + map. Default selected country = top % fans for the default artist country."""
     default = fan_table("KOR").query("status == 'ok'").sort_values("fan_pct").country_code.iloc[-1]
     return html.Div([
-        html.Div(id="top5", style={"display": "flex", "gap": "12px", "margin": "8px 0"}),
-        dcc.Graph(id="map", style={"height": "500px"}, config={"displayModeBar": False}),
+        dcc.Graph(id="map", style={"height": "620px"}, config={"displayModeBar": False}),
         dcc.Store(id="selected-cc", data=default),   # the clicked listener country; Views 2 and 3 read this
     ])
 
@@ -108,22 +111,33 @@ def register_map_callbacks(app):
         fig.update_geos(showframe=False, showcoastlines=False, projection_type="equirectangular",
                         showcountries=True, countrycolor="#ffffff", landcolor="#eeeeee",
                         lataxis_range=[-58, 85])
-        fig.update_layout(margin=dict(l=0, r=0, t=30, b=0), coloraxis_colorbar_title=label.replace(" of ", "<br>of "),
-                          title=f"{label} · {name_of[artist_cc]} music by listener country · click a country")
+        fig.update_layout(margin=dict(l=0, r=0, t=40, b=0), coloraxis_colorbar_title=label.replace(" of ", "<br>of "),
+                          coloraxis_colorbar=dict(len=0.6, thickness=12),
+                          title=dict(text=f"{label} · {name_of[artist_cc]} music<br><sup>click a country to see its genres and timeline</sup>",
+                                     font_size=15))
 
         top = ok.sort_values(metric, ascending=False).head(5)
-        cards = [html.Div(style={"flex": "1", "background": "#E8F5E9", "borderLeft": "4px solid #2E9E5B",
-                                 "padding": "8px 12px", "borderRadius": "4px"}, children=[
+        cards = [html.Button(id={"type": "top5-card", "index": r.country_code}, n_clicks=0,
+                             title=f"Show {r.country_name}",
+                             style={"flex": "1", "background": "#E8F5E9" if r.country_code != selected else "#C8E6C9",
+                                    "border": "none", "borderRadius": "6px", "padding": "6px 12px",
+                                    "textAlign": "left", "cursor": "pointer", "fontFamily": "Arial"},
+                             children=[
                     html.Div(f"#{i} {r.country_name}", style={"fontSize": "13px", "color": "#145A32"}),
-                    html.Div(fmt(metric, r[metric]), style={"fontSize": "22px", "fontWeight": "bold", "color": "#145A32"}),
+                    html.Div(fmt(metric, r[metric]), style={"fontSize": "20px", "fontWeight": "bold", "color": "#145A32"}),
                  ]) for i, (_, r) in enumerate(top.iterrows(), start=1)]
-        return fig, [html.Div(f"Top 5 · {label}", style={"alignSelf": "center", "fontWeight": "bold", "width": "120px"})] + cards
+        return fig, [html.Div(f"Top 5 · {label}", style={"alignSelf": "center", "fontWeight": "bold", "width": "130px", "fontSize": "14px"})] + cards
 
-    @app.callback(Output("selected-cc", "data"), Input("map", "clickData"), State("selected-cc", "data"))
-    def select_country(map_click, current):
-        """Only a click on the map selects the listener country (for Views 2 and 3)."""
-        if map_click:
+    @app.callback(Output("selected-cc", "data"),
+                  Input("map", "clickData"), Input({"type": "top5-card", "index": ALL}, "n_clicks"),
+                  State("selected-cc", "data"), prevent_initial_call=True)
+    def select_country(map_click, card_clicks, current):
+        """A click on the map or on a Top 5 card selects the listener country (for Views 2 and 3)."""
+        trigger = ctx.triggered_id
+        if trigger == "map" and map_click:
             return map_click["points"][0]["location"]
+        if isinstance(trigger, dict) and ctx.triggered[0]["value"]:   # ignore cards being redrawn (n_clicks = 0)
+            return trigger["index"]
         return current
 
     @app.callback(Output("selected-label", "children"),
@@ -143,7 +157,7 @@ def create_app():
         html.H2("Where are the overseas fans?", style={"marginBottom": "4px", "color": "#145A32"}),
         html.Div(f"Fan = listener with ≥{FAN_MIN_STREAMS} streams of songs by artists from the selected country · real songs & artists, synthetic listeners & streams (Jan 2024 – Nov 2026)",
                  style={"color": "#666", "marginBottom": "12px"}),
-        map_controls(), map_layout(),
+        map_controls(), top5_row(), map_layout(),
     ])
     register_map_callbacks(app)
     return app

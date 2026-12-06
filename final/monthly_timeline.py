@@ -22,6 +22,7 @@ import plotly.graph_objects as go
 DB = Path(__file__).resolve().parent.parent / "data" / "spotify_dashboard.db"
 FAN_MIN_STREAMS = 8
 GREEN = "#2E9E5B"
+RED = "#D62728"
 DARK_GREEN = "#145A32"
 DEFAULT = {"level": "month", "year": 2025}
 LEVELS = ["year", "month", "day", "hour"]
@@ -88,9 +89,9 @@ def title_for(state, names, artist_cc, listener_cc):
 def make_figure(artist_cc, listener_cc, state):
     _, _, names = load_data()
     fig = go.Figure()
-    fig.update_layout(template="plotly_white", font=dict(family="Arial"), height=420,
-                      margin=dict(l=55, r=55, t=78, b=55), hovermode="x",
-                      legend=dict(orientation="h", y=-0.22, x=0))
+    fig.update_layout(template="plotly_white", font=dict(family="Arial"), height=300,
+                      margin=dict(l=55, r=55, t=55, b=30), hovermode="x",
+                      legend=dict(orientation="h", y=1.02, x=1, xanchor="right", yanchor="bottom", font_size=11))
     if not listener_cc or not artist_cc:
         fig.update_layout(title="When do listeners tune in?", xaxis_visible=False, yaxis_visible=False)
         fig.add_annotation(text="Click a country on the map to see its timeline.",
@@ -107,10 +108,13 @@ def make_figure(artist_cc, listener_cc, state):
                              mode="lines", yaxis="y2", line=dict(color=DARK_GREEN, width=2, dash="dash"),
                              hovertemplate="Fans: %{y:,}<extra></extra>"))
     peak = max(listeners, default=0)
-    if peak > 0:
-        i = listeners.index(peak)
+    if peak > 0:   # mark every tied peak in red
+        peaks = [i for i, v in enumerate(listeners) if v == peak]
+        fig.add_trace(go.Scatter(x=peaks, y=[peak] * len(peaks), mode="markers", showlegend=False,
+                                 marker=dict(color=RED, size=12), hoverinfo="skip"))
+        i = peaks[0]
         fig.add_annotation(x=i, y=peak, text=f"Peak: {labels[i]} · {peak:,}", showarrow=True,
-                           arrowhead=2, ax=0, ay=-28, font=dict(color=DARK_GREEN, size=12),
+                           arrowhead=2, arrowcolor=RED, ax=0, ay=-28, font=dict(color=RED, size=12),
                            bgcolor="white", borderpad=3)
     fig.update_layout(
         title=dict(text=title_for(state, names, artist_cc, listener_cc), x=.03),
@@ -155,14 +159,19 @@ def go_back(state):
 def timeline_layout():
     from dash import dcc, html
     return html.Div([
-        html.H3("When do listeners tune in?", style={"marginBottom": "4px"}),
-        html.Div("Click a point to zoom in: year → month → day → hour",
-                 style={"fontSize": "13px", "color": "#666"}),
-        html.Button("◀ Back", id="timeline-back", n_clicks=0,
-                    style={"padding": "6px 12px", "marginTop": "8px", "cursor": "pointer"}),
+        html.Div(style={"display": "flex", "alignItems": "center", "gap": "6px", "flexWrap": "nowrap"}, children=[
+                  html.B("When do listeners tune in?"),
+                  html.Span("click a point to zoom in", style={"fontSize": "12px", "color": "#666"}),
+                  html.Button("◀ Back", id="timeline-back", n_clicks=0,
+                              style={"padding": "2px 10px", "marginLeft": "10px", "cursor": "pointer"}),
+                  html.Span("Year", style={"marginLeft": "10px", "fontSize": "13px"}),
+                  dcc.Dropdown(id="timeline-year", value=DEFAULT["year"], clearable=False, searchable=False,
+                               options=[{"label": "All years", "value": "all"}] +
+                                       [{"label": str(y), "value": y} for y in (2024, 2025, 2026)],
+                               style={"width": "110px", "fontSize": "13px"})]),
         dcc.Store(id="timeline-state", data=DEFAULT),
-        dcc.Graph(id="timeline-graph", config={"displayModeBar": False, "responsive": True}),
-    ], style={"minWidth": "0", "fontFamily": "Arial", "padding": "12px"})
+        dcc.Graph(id="timeline-graph", style={"height": "300px"}, config={"displayModeBar": False}),
+    ], style={"minWidth": "0", "fontFamily": "Arial"})
 
 
 def register_timeline_callbacks(app):
@@ -170,8 +179,11 @@ def register_timeline_callbacks(app):
 
     @app.callback(Output("timeline-state", "data"), Output("timeline-graph", "clickData"),
                   Input("timeline-graph", "clickData"), Input("timeline-back", "n_clicks"),
+                  Input("timeline-year", "value"),
                   State("timeline-state", "data"), prevent_initial_call=True)
-    def change_level(click, back, state):
+    def change_level(click, back, year, state):
+        if ctx.triggered_id == "timeline-year":   # year filter: one year by month, or all years
+            return ({"level": "year"} if year == "all" else {"level": "month", "year": int(year)}), None
         if ctx.triggered_id == "timeline-back":
             return go_back(state), None
         if click and click.get("points"):

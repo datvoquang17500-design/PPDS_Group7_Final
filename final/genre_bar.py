@@ -70,11 +70,11 @@ def make_figure(filtered_df, benchmark, title_place, selected_genre=None, benchm
     )
     fig.update_coloraxes(showscale=False)
     fig.update_layout(
-        xaxis=dict(range=[0, max_x + 18], tickformat=".0f", ticksuffix="%"),
+        xaxis=dict(range=[0, max_x + 18], tickformat=".0f", ticksuffix="%", title=None),
         yaxis_title="",
         plot_bgcolor="white",
-        margin=dict(l=80, r=60, t=80, b=40),
-        height=420,
+        margin=dict(l=60, r=30, t=55, b=25),
+        height=300,
     )
     fig.update_xaxes(showgrid=True, gridcolor="#EEEEEE")
 
@@ -97,11 +97,10 @@ def make_figure(filtered_df, benchmark, title_place, selected_genre=None, benchm
 # ---------------- Integrated dashboard ----------------
 def genre_layout():
     return html.Div([
-        html.H3("What genre do they listen to?", style={"marginBottom": "4px"}),
-        html.Div("Click a genre to compare with all listener countries (dashed line)",
-                 style={"fontSize": "13px", "color": "#666"}),
-        dcc.Graph(id="genre-bar-chart", config={"displayModeBar": False}),
-    ], style={"minWidth": "0", "fontFamily": "Arial", "padding": "12px"})
+        html.Div([html.B("What genre do they listen to? "),
+                  html.Span("click a genre to compare with all countries", style={"fontSize": "12px", "color": "#666"})]),
+        dcc.Graph(id="genre-bar-chart", style={"height": "300px"}, config={"displayModeBar": False}),
+    ], style={"minWidth": "0", "fontFamily": "Arial"})
 
 
 def register_genre_callbacks(app):

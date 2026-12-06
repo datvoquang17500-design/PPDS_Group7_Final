@@ -11,7 +11,7 @@ Render: gunicorn --chdir final app:server
 """
 from dash import Dash, html
 
-from map_view import FAN_MIN_STREAMS, map_controls, map_layout, register_map_callbacks
+from map_view import FAN_MIN_STREAMS, map_controls, map_layout, register_map_callbacks, top5_row
 from genre_bar import genre_layout, register_genre_callbacks
 from monthly_timeline import timeline_layout, register_timeline_callbacks
 
@@ -19,19 +19,19 @@ app = Dash(__name__)
 server = app.server          # used by gunicorn on Render
 app.title = "Global Music Trend Distribution"
 
-app.layout = html.Div(style={"fontFamily": "Arial", "maxWidth": "1280px", "margin": "auto", "padding": "16px"}, children=[
-    html.H1("GLOBAL MUSIC TREND DISTRIBUTION", style={"marginBottom": "2px", "color": "#145A32", "letterSpacing": "1px"}),
-    html.Div("Where should we launch our next artist group overseas, with which genre, and when?",
-             style={"fontSize": "17px", "marginBottom": "4px"}),
+app.layout = html.Div(style={"fontFamily": "Arial", "maxWidth": "1600px", "margin": "auto", "padding": "8px 16px"}, children=[
+    html.Div(style={"display": "flex", "alignItems": "baseline", "gap": "16px", "flexWrap": "wrap"}, children=[
+        html.H2("GLOBAL MUSIC TREND DISTRIBUTION", style={"margin": "0", "color": "#145A32", "letterSpacing": "1px"}),
+        html.Span("Where should we launch our next artist group overseas, with which genre, and when?"),
+    ]),
     html.Div(f"Fan = listener with ≥{FAN_MIN_STREAMS} streams of songs by artists from the selected country · "
              "real songs & artists, synthetic listeners & streams (Jan 2024 – Nov 2026)",
-             style={"color": "#666", "marginBottom": "12px"}),
+             style={"color": "#666", "fontSize": "12px", "margin": "2px 0 8px"}),
     map_controls(),
-    html.H3("Where are the overseas fans?", style={"margin": "8px 0 0"}),
-    map_layout(),
-    html.Div(style={"display": "grid", "gridTemplateColumns": "1fr 1fr", "gap": "16px", "marginTop": "8px"}, children=[
-        genre_layout(),
-        timeline_layout(),
+    top5_row(),
+    html.Div(style={"display": "grid", "gridTemplateColumns": "minmax(0, 1.25fr) minmax(0, 1fr)", "gap": "16px"}, children=[
+        map_layout(),
+        html.Div([genre_layout(), timeline_layout()], style={"display": "flex", "flexDirection": "column", "gap": "6px"}),
     ]),
 ])
 
