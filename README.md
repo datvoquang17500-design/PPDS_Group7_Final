@@ -6,18 +6,21 @@
 | View | Question | Owner | File |
 |---|---|---|---|
 | Map | **Where** are the overseas fans? | David | `map_view.py` |
-| Genre bar chart | **What** genre do they listen to? | Rika | (to add) |
-| Monthly timeline | **When** do they listen most? | Kenzion | (to add) |
+| Genre bar chart | **What** genre do they listen to? | Rika | `genre_bar.py` |
+| Monthly timeline | **When** do they listen most? | Kenzion | `monthly_timeline.py` |
+
+**Full dashboard:** `app.py` combines the 3 views. Choosing an artist country X and clicking a country C on the map updates the genre bar and the timeline for X-music in C.
 
 ## Run locally
 ```bash
 pip install -r requirements.txt
-python map_view.py          # open http://127.0.0.1:8050
+python app.py               # full dashboard, open http://127.0.0.1:8050
+python map_view.py          # (or genre_bar.py / monthly_timeline.py) one view alone
 ```
 
 ## Deploy on Render
 - Build command: `pip install -r requirements.txt`
-- Start command: `gunicorn map_view:server` (later: `gunicorn app:server` once the 3 views are combined)
+- Start command: `gunicorn app:server`
 
 ## Folders
 | Folder | Content |
@@ -25,7 +28,7 @@ python map_view.py          # open http://127.0.0.1:8050
 | `data/` | `spotify_dashboard.db` (SQLite, 5 tables) |
 | `scripts/` | `generate_data.py`, which rebuilds the database |
 | `sql/` | SQL queries to verify the numbers on screen |
-| `docs/` | screenshots |
+| `docs/` | screenshots (`dashboard_screenshot.png` = full dashboard) |
 
 ## Data
 | Table | Rows | Source |
