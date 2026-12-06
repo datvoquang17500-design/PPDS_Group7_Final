@@ -83,15 +83,17 @@ def title_for(state, names, artist_cc, listener_cc):
             "month": f"Monthly · {state.get('year')}",
             "day": f"Daily · {calendar.month_name[state.get('month') or 1]} {state.get('year')}",
             "hour": f"Hourly · {state.get('day')} {calendar.month_name[state.get('month') or 1]} {state.get('year')}"}
-    return f"{names.get(artist_cc, artist_cc)} music · {names.get(listener_cc, listener_cc)}<br><sup>{path[state['level']]}</sup>"
+    hint = "" if state["level"] == "hour" else " · click a point to zoom in"
+    return (f"<b>{names.get(artist_cc, artist_cc)}'s Listeners & Fans in {names.get(listener_cc, listener_cc)}</b>"
+            f"<br><sup>{path[state['level']]}{hint}</sup>")
 
 
 def make_figure(artist_cc, listener_cc, state):
     _, _, names = load_data()
     fig = go.Figure()
-    fig.update_layout(template="plotly_white", font=dict(family="Arial"), height=300,
-                      margin=dict(l=55, r=55, t=55, b=30), hovermode="x",
-                      legend=dict(orientation="h", y=1.02, x=1, xanchor="right", yanchor="bottom", font_size=11))
+    fig.update_layout(template="plotly_white", font=dict(family="Arial"), height=320,
+                      margin=dict(l=55, r=55, t=55, b=55), hovermode="x",
+                      legend=dict(orientation="h", y=-0.12, x=0.5, xanchor="center", yanchor="top", font_size=11))
     if not listener_cc or not artist_cc:
         fig.update_layout(title="When do listeners tune in?", xaxis_visible=False, yaxis_visible=False)
         fig.add_annotation(text="Click a country on the map to see its timeline.",
@@ -160,17 +162,15 @@ def timeline_layout():
     from dash import dcc, html
     return html.Div([
         html.Div(style={"display": "flex", "alignItems": "center", "gap": "6px", "flexWrap": "nowrap"}, children=[
-                  html.B("When do listeners tune in?"),
-                  html.Span("click a point to zoom in", style={"fontSize": "12px", "color": "#666"}),
                   html.Button("◀ Back", id="timeline-back", n_clicks=0,
-                              style={"padding": "2px 10px", "marginLeft": "10px", "cursor": "pointer"}),
+                              style={"padding": "2px 10px", "cursor": "pointer"}),
                   html.Span("Year", style={"marginLeft": "10px", "fontSize": "13px"}),
                   dcc.Dropdown(id="timeline-year", value=DEFAULT["year"], clearable=False, searchable=False,
                                options=[{"label": "All years", "value": "all"}] +
                                        [{"label": str(y), "value": y} for y in (2024, 2025, 2026)],
                                style={"width": "110px", "fontSize": "13px"})]),
         dcc.Store(id="timeline-state", data=DEFAULT),
-        dcc.Graph(id="timeline-graph", style={"height": "300px"}, config={"displayModeBar": False}),
+        dcc.Graph(id="timeline-graph", style={"height": "320px"}, config={"displayModeBar": False}),
     ], style={"minWidth": "0", "fontFamily": "Arial"})
 
 
@@ -205,7 +205,8 @@ def create_app():
     opts = [{"label": n, "value": c} for c, n in sorted(names.items(), key=lambda kv: kv[1])]
     app.layout = html.Div([
         html.Div([
-            html.Div([html.Label("Artist country"), dcc.Dropdown(id="artist-cc", value="KOR", clearable=False, options=opts)]),
+            html.Div([html.Label("Artist country"), dcc.Dropdown(id="artist-cc", value="KOR", clearable=False,
+                                                                   options=[o for o in opts if o["value"] in ("KOR", "JPN", "TWN", "VNM", "USA", "GBR")])]),
             html.Div([html.Label("Listener country"), dcc.Dropdown(id="demo-cc", value="VNM", clearable=False, options=opts)]),
         ], style={"display": "grid", "gridTemplateColumns": "1fr 1fr", "gap": "16px"}),
         dcc.Store(id="selected-cc", data="VNM"), timeline_layout(),

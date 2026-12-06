@@ -97,8 +97,6 @@ def make_figure(filtered_df, benchmark, title_place, selected_genre=None, benchm
 # ---------------- Integrated dashboard ----------------
 def genre_layout():
     return html.Div([
-        html.Div([html.B("What genre do they listen to? "),
-                  html.Span("click a genre to compare with all countries", style={"fontSize": "12px", "color": "#666"})]),
         dcc.Graph(id="genre-bar-chart", style={"height": "300px"}, config={"displayModeBar": False}),
     ], style={"minWidth": "0", "fontFamily": "Arial"})
 

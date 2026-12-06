@@ -20,11 +20,11 @@ server = app.server          # used by gunicorn on Render
 app.title = "Global Music Trend Distribution"
 
 app.layout = html.Div(style={"fontFamily": "Arial", "maxWidth": "1600px", "margin": "auto", "padding": "8px 16px"}, children=[
-    html.Div(style={"display": "flex", "alignItems": "baseline", "gap": "16px", "flexWrap": "wrap"}, children=[
-        html.H2("GLOBAL MUSIC TREND DISTRIBUTION", style={"margin": "0", "color": "#145A32", "letterSpacing": "1px"}),
-        html.Span("Where should we launch our next artist group overseas, with which genre, and when?"),
-    ]),
+    html.H2("GLOBAL MUSIC TREND DISTRIBUTION", style={"margin": "0", "color": "#145A32", "letterSpacing": "1px"}),
+    html.Div("Where should we launch our next artist group overseas, with which genre, and when?",
+             style={"margin": "2px 0 0"}),
     html.Div(f"Fan = listener with ≥{FAN_MIN_STREAMS} streams of songs by artists from the selected country · "
+             "our label covers music from South Korea, Japan, Taiwan, Vietnam, the US and the UK · "
              "real songs & artists, synthetic listeners & streams (Jan 2024 – Nov 2026)",
              style={"color": "#666", "fontSize": "12px", "margin": "2px 0 8px"}),
     map_controls(),

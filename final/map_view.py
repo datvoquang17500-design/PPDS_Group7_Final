@@ -19,6 +19,9 @@ MIN_LISTENERS = 30       # countries with fewer listeners are not coloured
 
 con = sqlite3.connect(DB)
 countries = pd.read_sql("SELECT country_code, country_name FROM Country ORDER BY country_name", con)
+# The company only works with music from these artist countries (it cannot cover every market).
+# All other artists stay in the data: they are part of each listener country's total listening.
+COVERED = ["KOR", "JPN", "TWN", "VNM", "USA", "GBR"]
 artist_countries = pd.read_sql(
     """SELECT DISTINCT c.country_code, c.country_name
        FROM Artist a JOIN Country c ON a.country_code = c.country_code
@@ -63,7 +66,7 @@ def map_controls():
     return html.Div(style={"display": "flex", "gap": "32px", "alignItems": "flex-end", "marginBottom": "12px"}, children=[
         html.Div([html.Label("Artist country", style={"fontWeight": "bold"}),
                   dcc.Dropdown(id="artist-cc", value="KOR", clearable=False, style={"width": "240px"},
-                               options=[{"label": n, "value": c} for c, n in artist_countries.values])]),
+                               options=[{"label": n, "value": c} for c, n in artist_countries.values if c in COVERED])]),
         html.Div([html.Label("Colour the map by", style={"fontWeight": "bold"}),
                   dcc.RadioItems(id="metric", value="fan_pct", inline=True, inputStyle={"marginRight": "4px"},
                                  labelStyle={"marginRight": "16px"},
