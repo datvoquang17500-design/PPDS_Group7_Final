@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-16 · Polish after David's review
+- Chart titles written as full phrases without "·" separators (for example "Monthly streaming trend of Pop music from South Korea in Vietnam in 2025"). Peak label, notes and footer rewritten as sentences.
+- Green accent borders removed from all blocks; Top 5 cards and buttons have no borders.
+- Smoother change from the map-only view to the three-chart view (fade and slide-in animation).
+- Larger, darker text across titles, labels, cards, axes and the insight.
+- Map fills its card: the map keeps the world-map shape at any width, the legend sits over the empty South Pacific, and the side-by-side view trims empty Pacific edges. Both columns end on the same line.
+- Daily timeline axis fixed (no empty space before 1st of the month).
+
 ## 2026-12-16 · Redesign: Annual Global Music Market Review
 
 ### Business framing

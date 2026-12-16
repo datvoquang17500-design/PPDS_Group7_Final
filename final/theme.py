@@ -9,7 +9,7 @@ LIGHT = "#CFE9D8"         # faded bars (another genre is selected)
 HOME_GREY = "#C9CED3"     # home market / not ranked
 LAND = "#F1F3F4"          # countries with no listener data
 TEXT = "#1F2D27"
-MUTED = "#6B7A72"
+MUTED = "#45524B"
 GRID = "#EDF1EE"
 MAP_SCALE = [[0, "#EAF6EE"], [0.5, "#5DB57F"], [1, "#0B5A2B"]]
 
@@ -20,7 +20,7 @@ def hl(text):
 
 
 def base_layout(fig, height):
-    fig.update_layout(template="plotly_white", height=height, font=dict(family=FONT, color=TEXT, size=12),
+    fig.update_layout(template="plotly_white", height=height, font=dict(family=FONT, color=TEXT, size=13),
                       paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)")
     return fig
 

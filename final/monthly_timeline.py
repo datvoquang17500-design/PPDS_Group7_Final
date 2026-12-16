@@ -16,7 +16,7 @@ from dash import Input, Output, State, ctx, dcc, html
 import data_logic as dl
 import theme as t
 
-HEIGHT = 270
+HEIGHT = 230
 
 
 def timeline_section():
@@ -50,10 +50,11 @@ def make_timeline_figure(artist_cc, year, listener_cc, genre, month):
                              mode="lines+markers", line=dict(color=t.ACCENT_DARK, width=2),
                              marker=dict(size=5),
                              hovertemplate="Unique listeners: %{y:,}<extra></extra>"))
-    peak_text = pk.label if month is None else f"{pk.period:%d %b %Y}"
-    fig.add_annotation(x=x[pk_i], y=int(pk.streams), text=f"Peak Streaming: {peak_text} · {int(pk.streams):,} stream{'' if int(pk.streams) == 1 else 's'}",
+    n = int(pk.streams)
+    when = f"in {pk.period:%B}" if month is None else f"on {pk.period.day} {pk.period:%B}"
+    fig.add_annotation(x=x[pk_i], y=n, text=f"Peak streaming {when} with {n:,} stream{'' if n == 1 else 's'}",
                        showarrow=True, arrowhead=2, arrowcolor=t.ACCENT, ax=0, ay=-22,
-                       font=dict(color=t.ACCENT_DARK, size=11), bgcolor="white", bordercolor=t.ACCENT, borderpad=3)
+                       font=dict(color=t.ACCENT_DARK, size=12), bgcolor="white", borderpad=3)
     if month is None:
         tickvals = x
     else:   # every 5th day
@@ -63,12 +64,13 @@ def make_timeline_figure(artist_cc, year, listener_cc, genre, month):
     fig.update_layout(
         margin=dict(l=50, r=50, t=26, b=40), bargap=0.25, hovermode="x unified",
         clickmode="event" if month is None else "none",
-        legend=dict(orientation="h", y=-0.17, x=0.5, xanchor="center", yanchor="top", font_size=11),
-        xaxis=dict(type="category", tickmode="array", tickvals=tickvals, ticktext=tickvals,
+        legend=dict(orientation="h", y=-0.17, x=0.5, xanchor="center", yanchor="top", font_size=12),
+        xaxis=dict(type="category", categoryorder="array", categoryarray=x, range=[-0.5, len(x) - 0.5],
+                   tickmode="array", tickvals=tickvals, ticktext=tickvals,
                    fixedrange=True, tickangle=0),
-        yaxis=dict(title=dict(text="Streams", font_size=11), rangemode="tozero", range=[0, top * 1.28],
+        yaxis=dict(title=dict(text="Streams", font_size=12), rangemode="tozero", range=[0, top * 1.28],
                    tickformat=",d", gridcolor=t.GRID, fixedrange=True),
-        yaxis2=dict(title=dict(text="Unique listeners", font_size=11), overlaying="y", side="right",
+        yaxis2=dict(title=dict(text="Unique listeners", font_size=12), overlaying="y", side="right",
                     rangemode="tozero", range=[0, max(int(s.listeners.max()), 1) * 1.28],
                     tickformat=",d", showgrid=False, fixedrange=True),
     )
@@ -97,13 +99,12 @@ def register_timeline_callbacks(app):
         if not listener_cc:
             return t.empty_figure("Select a country on the map.", HEIGHT), "", "", {"display": "none"}
         level = "Monthly" if month is None else "Daily"
-        title = [f"{level} Streaming Trend in ", t.hl(dl.name(listener_cc)), " · ",
-                 t.hl(dl.name(artist_cc)), " Music · ",
-                 t.hl(dl.year_label(year) if month is None else f"{calendar.month_name[month]} {year}")]
-        if genre:
-            title += [" · ", t.hl(dl.genre_label(genre))]
-        sub = "Click a month to see its days" if month is None else "Daily view"
+        music = [t.hl(dl.genre_label(genre)), " music"] if genre else ["music"]
+        when = dl.year_phrase(year) if month is None else f"{calendar.month_name[month]} {year}"
+        title = [f"{level} streaming trend of "] + music + [" from ", t.hl(dl.name(artist_cc)), " in ",
+                 t.hl(dl.name(listener_cc)), " in ", t.hl(when)]
+        sub = "Click a month to see its daily streams." if month is None else "Each bar is one day."
         if dl.is_ytd(year):
-            sub += f" · {dl.ytd_note(year)}"
+            sub += f" {dl.ytd_note(year)}."
         back = {"display": "inline-block"} if month is not None else {"display": "none"}
         return make_timeline_figure(artist_cc, year, listener_cc, genre, month), title, sub, back

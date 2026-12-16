@@ -13,7 +13,7 @@ from dash import Input, Output, State, ctx, html, dcc
 import data_logic as dl
 import theme as t
 
-HEIGHT = 250
+HEIGHT = 205
 
 
 def genre_section():
@@ -23,7 +23,7 @@ def genre_section():
             html.Button("✕ Clear genre", id="genre-clear", n_clicks=0, className="link-btn",
                         style={"display": "none"}),
         ]),
-        html.Div("Share of streams · click a bar to filter the timeline", className="chart-sub"),
+        html.Div("Bars show the share of streams. Click a bar to filter the timeline.", className="chart-sub"),
         dcc.Graph(id="genre-chart", style={"height": f"{HEIGHT}px"}, config={"displayModeBar": False}),
     ])
 
@@ -46,9 +46,9 @@ def make_genre_figure(artist_cc, year, listener_cc, selected_genre):
                       xaxis=dict(range=[0, min(100, g.share.max() * 1.18 + 2)], ticksuffix="%",
                                  gridcolor=t.GRID, zeroline=False, fixedrange=True),
                       yaxis=dict(fixedrange=True, ticksuffix="  "),
-                      annotations=[dict(text=f"Total: {total:,} streams", x=1, y=0, xref="paper", yref="paper",
+                      annotations=[dict(text=f"{total:,} streams in total", x=1, y=0, xref="paper", yref="paper",
                                         xanchor="right", yanchor="bottom", showarrow=False,
-                                        font=dict(size=11, color=t.MUTED))])
+                                        font=dict(size=12, color=t.MUTED))])
     return fig
 
 
@@ -73,8 +73,8 @@ def register_genre_callbacks(app):
     def update_genre(artist_cc, year, listener_cc, genre):
         if not listener_cc:
             return t.empty_figure("Select a country on the map.", HEIGHT), "", {"display": "none"}, ""
-        title = ["Genre Distribution in ", t.hl(dl.name(listener_cc)), " · ",
-                 t.hl(dl.name(artist_cc)), " Music · ", t.hl(dl.year_label(year))]
+        title = ["Genre distribution of music from ", t.hl(dl.name(artist_cc)), " in ",
+                 t.hl(dl.name(listener_cc)), " in ", t.hl(dl.year_phrase(year))]
         clear_style = {"display": "inline-block"} if genre else {"display": "none"}
         clear_text = f"✕ Clear genre ({dl.genre_label(genre)})" if genre else ""
         return make_genre_figure(artist_cc, year, listener_cc, genre), title, clear_style, clear_text

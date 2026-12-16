@@ -1,62 +1,77 @@
-/* Annual Global Music Market Review — one style for all views */
-body { margin: 0; background: #F6F8F7; }
-.page { font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; color: #1F2D27;
-        max-width: 1560px; margin: 0 auto; padding: 14px 22px 10px; }
+/* Annual Global Music Market Review: one style for all views */
+body { margin: 0; background: #F4F6F5; }
+.page { font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; color: #17221C; font-size: 15px;
+        max-width: 1600px; margin: 0 auto; padding: 14px 22px 10px; }
 
 .header { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px;
-          background: #fff; border-radius: 10px; padding: 14px 20px; border-top: 4px solid #1E8449;
-          box-shadow: 0 1px 3px rgba(0,0,0,.06); }
-.header h1 { margin: 0; font-size: 24px; font-weight: 700; color: #0B3D20; letter-spacing: .2px; }
-.subtitle { margin-top: 3px; font-size: 13.5px; color: #6B7A72; }
+          background: #fff; border-radius: 10px; padding: 14px 20px; box-shadow: 0 1px 4px rgba(0,0,0,.07); }
+.header h1 { margin: 0; font-size: 27px; font-weight: 700; color: #0B3D20; }
+.subtitle { margin-top: 4px; font-size: 15px; color: #45524B; }
 .filters { display: flex; align-items: flex-end; gap: 14px; }
-.filters label { display: block; font-size: 11px; font-weight: 600; text-transform: uppercase;
-                 letter-spacing: .6px; color: #6B7A72; margin-bottom: 3px; }
-.reset-btn { height: 36px; padding: 0 16px; border-radius: 6px; border: 1px solid #1E8449;
-             background: #fff; color: #1E8449; font-weight: 600; cursor: pointer; font-size: 13px; }
-.reset-btn:hover { background: #1E8449; color: #fff; }
+.filters label { display: block; font-size: 12.5px; font-weight: 600; color: #45524B; margin-bottom: 4px; }
+.filters .Select-value-label, .filters .Select-option { font-size: 15px; }
+.reset-btn { height: 38px; padding: 0 18px; border-radius: 6px; border: none;
+             background: #1E8449; color: #fff; font-weight: 600; cursor: pointer; font-size: 14px; }
+.reset-btn:hover { background: #166536; }
 
-.year-note { margin: 8px 2px 0; font-size: 12.5px; color: #8A5A00; }
+.year-note { margin: 8px 2px 0; font-size: 14px; color: #8A5A00; }
 .year-note:empty { display: none; }
 
-.grid { display: grid; gap: 14px; margin-top: 12px; }
-.grid.single { grid-template-columns: minmax(0, 1fr); max-width: 1180px; margin-left: auto; margin-right: auto; }
-.grid.split { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
-.col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+/* layout: map alone -> map + two charts. The change is animated. */
+.grid { display: grid; gap: 16px; margin-top: 14px; }
+.grid.single { grid-template-columns: minmax(0, 1fr); max-width: 1280px; margin-left: auto; margin-right: auto;
+               animation: fadeSingle .45s ease; }
+.grid.split { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); animation: fadeSplit .45s ease; }
+.grid.split .details { animation: slideIn .55s ease; }
+.insight { animation: slideUp .55s ease; }
+@keyframes fadeSingle { from { opacity: .25; } to { opacity: 1; } }
+@keyframes fadeSplit  { from { opacity: .25; } to { opacity: 1; } }
+@keyframes slideIn { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@keyframes slideUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+.col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 
-.card { background: #fff; border-radius: 10px; padding: 12px 16px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+.card { background: #fff; border-radius: 10px; padding: 14px 18px; box-shadow: 0 1px 4px rgba(0,0,0,.07); }
 .card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-.chart-title { font-size: 15px; font-weight: 600; color: #1F2D27; }
-.chart-sub { font-size: 12px; color: #6B7A72; margin: 2px 0 4px; }
+.chart-title { font-size: 17px; font-weight: 600; color: #17221C; line-height: 1.35; }
+.chart-sub { font-size: 13.5px; color: #45524B; margin: 3px 0 4px; }
 .hl { color: #1E8449; font-weight: 700; }
+.sub-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 26px; }
 
-.metric-toggle { font-size: 12.5px; color: #1F2D27; }
-.metric-toggle label { margin-left: 12px; cursor: pointer; }
-.metric-toggle input { margin-right: 4px; accent-color: #1E8449; }
+.metric-toggle { font-size: 14px; color: #17221C; }
+.metric-toggle label { margin-left: 14px; cursor: pointer; }
+.metric-toggle input { margin-right: 5px; accent-color: #1E8449; }
 
-.top5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 10px 0 6px; }
-.top5-card { text-align: left; border: 1px solid #DDEBE2; border-radius: 8px; background: #F4FAF6;
-             padding: 7px 10px; cursor: pointer; font-family: inherit; min-width: 0; }
-.top5-card:hover { border-color: #1E8449; }
-.top5-card.selected { background: #1E8449; border-color: #1E8449; }
-.top5-card .rank { font-size: 11px; color: #6B7A72; font-weight: 600; }
-.top5-card .country { font-size: 13px; color: #1F2D27; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.top5-card .value { font-size: 19px; font-weight: 700; color: #0B3D20; }
+.top5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin: 12px 0 4px; }
+.top5-card { text-align: left; border: none; border-radius: 8px; background: #EEF6F1;
+             padding: 8px 12px; cursor: pointer; font-family: inherit; min-width: 0;
+             transition: background .2s ease; }
+.top5-card:hover { background: #DDEFE4; }
+.top5-card.selected { background: #1E8449; }
+.top5-card .rank { font-size: 12.5px; color: #45524B; font-weight: 600; }
+.top5-card .country { font-size: 15px; color: #17221C; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.top5-card .value { font-size: 21px; font-weight: 700; color: #0B3D20; }
 .top5-card.selected .rank, .top5-card.selected .country, .top5-card.selected .value { color: #fff; }
 
-.map-foot { display: flex; align-items: center; gap: 5px; font-size: 11.5px; color: #6B7A72; flex-wrap: wrap; }
-.swatch { display: inline-block; width: 11px; height: 11px; border-radius: 2px; }
+/* the map keeps the shape of the world map, so it fills its card at any width */
+.map-wrap { position: relative; width: 100%; aspect-ratio: 2.55; }
+.map-wrap .map-graph { position: absolute; inset: 0; }
+.map-foot { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #45524B; flex-wrap: wrap; }
+.swatch { display: inline-block; width: 12px; height: 12px; border-radius: 2px; }
 
-.link-btn { border: 1px solid #CFE9D8; background: #F4FAF6; color: #1E8449; border-radius: 14px;
-            padding: 3px 11px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; }
-.link-btn:hover { border-color: #1E8449; }
+.link-btn { border: none; background: #EEF6F1; color: #166536; border-radius: 14px;
+            padding: 4px 12px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; }
+.link-btn:hover { background: #DDEFE4; }
 
-.insight { margin-top: 14px; border-left: 4px solid #1E8449; }
-.insight-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .7px; color: #1E8449; }
-.insight p { margin: 4px 0 8px; font-size: 15px; line-height: 1.45; }
+.insight { margin-top: 16px; }
+.insight-label { font-size: 13px; font-weight: 700; color: #1E8449; }
+.insight p { margin: 4px 0 10px; font-size: 17px; line-height: 1.5; }
 .kpis { display: flex; gap: 10px; flex-wrap: wrap; }
-.kpi { background: #F4FAF6; border-radius: 8px; padding: 6px 12px; min-width: 120px; }
-.kpi-label { font-size: 11px; color: #6B7A72; }
-.kpi-value { font-size: 15px; font-weight: 700; color: #0B3D20; }
+.kpi { background: #EEF6F1; border-radius: 8px; padding: 7px 14px; min-width: 130px; }
+.kpi-label { font-size: 12.5px; color: #45524B; }
+.kpi-value { font-size: 16px; font-weight: 700; color: #0B3D20; }
 
-.source { font-size: 11px; color: #8A968F; text-align: right; margin-top: 8px; }
-.sub-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 24px; }
+.source { font-size: 12.5px; color: #66736C; text-align: right; margin-top: 8px; }
+/* left and right columns end at the same line */
+.grid.split > .col:first-child > .card { flex: 1; display: flex; flex-direction: column; }
+.grid.split .map-foot { margin-top: auto; }
+.grid.split .map-wrap { aspect-ratio: 2.15; }

@@ -33,13 +33,15 @@ def map_section():
                            options=[{"label": v, "value": k} for k, v in METRICS.items()]),
         ]),
         html.Div(id="top5", className="top5"),
-        dcc.Graph(id="map", style={"height": "470px"}, config={"displayModeBar": False, "scrollZoom": False}),
+        html.Div(className="map-wrap", children=dcc.Graph(
+            id="map", className="map-graph", responsive=True,
+            config={"displayModeBar": False, "scrollZoom": False})),
         html.Div(className="map-foot", children=[
             html.Span(className="swatch", style={"background": t.HOME_GREY}), "Home market (not ranked)",
-            html.Span(className="swatch", style={"background": t.LAND, "border": "1px solid #ddd", "marginLeft": "14px"}),
+            html.Span(className="swatch", style={"background": t.LAND, "border": "1px solid #ccc", "marginLeft": "14px"}),
             "No listener data",
-            html.Span(f"Qualified Listener = ≥{dl.QUALIFIED_MIN_STREAMS} streams of the artist country's music "
-                      "within the selected year", style={"marginLeft": "auto"}),
+            html.Span(f"A qualified listener streams music from the selected artist country at least "
+                      f"{dl.QUALIFIED_MIN_STREAMS} times within the selected year.", style={"marginLeft": "auto"}),
         ]),
     ])
 
@@ -54,23 +56,28 @@ def make_map(artist_cc, year, metric, selected):
         customdata=ok[["country_name", "penetration", "qualified", "total_listeners"]].values,
         hovertemplate="<b>%{customdata[0]}</b><br>Penetration: %{customdata[1]:.1f}%"
                       "<br>Qualified listeners: %{customdata[2]:,}<br>Total listeners: %{customdata[3]:,}<extra></extra>",
-        colorbar=dict(title=dict(text=SHORT[metric], font=dict(size=11)), thickness=10, len=0.55,
-                      ticksuffix="%" if metric == "penetration" else "", x=0.99, outlinewidth=0),
+        # legend sits over the empty South Pacific so the map can use the full width
+        colorbar=dict(title=dict(text=SHORT[metric], font=dict(size=13)), thickness=12, len=0.45,
+                      ticksuffix="%" if metric == "penetration" else "", x=0.02, xanchor="left",
+                      y=0.08, yanchor="bottom", outlinewidth=0, tickfont=dict(size=12)),
     ))
     if len(other):
         fig.add_trace(go.Choropleth(
             locations=other.country_code, z=[0] * len(other), showscale=False,
             colorscale=[[0, t.HOME_GREY], [1, t.HOME_GREY]], marker_line_color="white",
-            text=other.country_name + " · " + other.status, hovertemplate="%{text}<extra></extra>"))
+            text=other.country_name + " (" + other.status + ", not ranked)", hovertemplate="%{text}<extra></extra>"))
     if selected:
         fig.add_trace(go.Choropleth(locations=[selected], z=[0], showscale=False, hoverinfo="skip",
                                     colorscale=[[0, "rgba(0,0,0,0)"], [1, "rgba(0,0,0,0)"]],
                                     marker_line_color=t.ACCENT_DARK, marker_line_width=3))
     fig.update_geos(showframe=False, showcoastlines=False, projection_type="equirectangular",
                     showcountries=True, countrycolor="white", landcolor=t.LAND, showocean=False,
-                    lataxis_range=[-56, 84], bgcolor="rgba(0,0,0,0)")
+                    lataxis_range=[-56, 80], bgcolor="rgba(0,0,0,0)",
+                    # side-by-side layout: trim the empty Pacific edges so the map is taller
+                    lonaxis_range=[-135, 158] if selected else [-170, 180])
     fig.update_layout(margin=dict(l=0, r=0, t=0, b=0), paper_bgcolor="rgba(0,0,0,0)",
-                      font=dict(family=t.FONT), uirevision="map")
+                      font=dict(family=t.FONT, size=13), uirevision="map",
+                      hoverlabel=dict(font_size=13))
     return fig
 
 
@@ -91,7 +98,7 @@ def register_map_callbacks(app):
                   Input("artist-cc", "value"), Input("year", "value"), Input("map-metric", "value"),
                   Input("selected-cc", "data"))
     def update_map(artist_cc, year, metric, selected):
-        title = ["Global Distribution of ", t.hl(dl.name(artist_cc)), " Music · ", t.hl(dl.year_label(year))]
+        title = ["Global distribution of music from ", t.hl(dl.name(artist_cc)), " in ", t.hl(dl.year_phrase(year))]
         return make_map(artist_cc, year, metric, selected), make_top5(artist_cc, year, metric, selected), title
 
     @app.callback(Output("selected-cc", "data"), Output("map", "clickData"),

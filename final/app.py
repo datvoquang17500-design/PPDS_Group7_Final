@@ -4,7 +4,7 @@ User:     management of an international music company (annual market review)
 Question: WHERE is our artist country's music popular -> WHAT genres -> WHEN -> what it means.
 
 Shared state (one place, used by every view):
-  artist-cc (dropdown) · year (dropdown) · selected-cc (store) · selected-genre (store)
+  artist-cc (dropdown), year (dropdown), selected-cc (store), selected-genre (store)
 Map only: map-metric (radio). Timeline only: timeline-month (store, None = monthly view).
 Clear All resets everything to the opening state.
 
@@ -56,11 +56,11 @@ app.layout = html.Div(className="page", children=[
     dcc.Store(id="timeline-month", data=None),
     html.Div(id="main-grid", className="grid single", children=[
         html.Div(map_section(), className="col"),
-        html.Div(id="details", className="col", style=HIDDEN, children=[genre_section(), timeline_section()]),
+        html.Div(id="details", className="col details", style=HIDDEN, children=[genre_section(), timeline_section()]),
     ]),
     html.Div(id="insight", className="card insight", style=HIDDEN),
-    html.Div("Real songs & artists (Kaggle Spotify data) · simulated listeners & streams, Jan 2024 – "
-             f"{dl.DATA_END:%d %b %Y}", className="source"),
+    html.Div("Songs and artists are real (Kaggle Spotify data). Listeners and streams are simulated, "
+             f"from January 2024 to {dl.DATA_END.day} {dl.DATA_END:%B %Y}.", className="source"),
 ])
 
 register_map_callbacks(app)
@@ -76,17 +76,17 @@ def reset_all(_):
 
 
 @app.callback(Output("main-grid", "className"), Output("details", "style"), Output("insight", "style"),
-              Output("map", "style"), Input("selected-cc", "data"))
+              Input("selected-cc", "data"))
 def show_details(listener_cc):
     """Opening state = map only. A selected country reveals Genre, Timeline and Insight."""
     if not listener_cc:
-        return "grid single", HIDDEN, HIDDEN, {"height": "470px"}
-    return "grid split", {}, {}, {"height": "380px"}
+        return "grid single", HIDDEN, HIDDEN
+    return "grid split", {}, {}
 
 
 @app.callback(Output("year-note", "children"), Input("year", "value"))
 def year_note(year):
-    return (f"⚠ {dl.year_label(year)}: {dl.ytd_note(year)}. This is not a full-year result."
+    return (f"⚠ {dl.ytd_note(year)}, so these figures are year to date and not a full-year result."
             if dl.is_ytd(year) else "")
 
 
@@ -95,14 +95,15 @@ def insight_children(artist_cc, year, listener_cc, genre):
     head = html.Div("Key insight", className="insight-label")
     if f is None or f["total_streams"] == 0:
         return [head, html.P(["No streams of ", t.hl(dl.name(artist_cc)), " music were recorded in ",
-                              t.hl(dl.name(listener_cc)), " in ", t.hl(dl.year_label(year)),
+                              t.hl(dl.name(listener_cc)), " in ", t.hl(dl.year_phrase(year)),
                               ", so there is no insight for this selection."])]
     if genre and f["genre_streams"] == 0:
         return [head, html.P(["No ", t.hl(f["genre"]), " streams of ", t.hl(f["artist"]), " music in ",
-                              t.hl(f["listener"]), " in ", t.hl(f["year"]), "."])]
+                              t.hl(f["listener"]), " in ", t.hl(dl.year_phrase(year)), "."])]
     day = f["peak_day"][0]
     day_text = f"{day.day} {day:%B %Y}"
-    year_text = f"{f['year']} (to {dl.period_end(year):%d %b})" if dl.is_ytd(year) else f["year"]
+    end = dl.period_end(year)
+    year_text = f"{year} (year to date, until {end.day} {end:%B})" if dl.is_ytd(year) else str(year)
     noun = " qualified listener (" if f["qualified"] == 1 else " qualified listeners ("
     sentence = ["In ", t.hl(year_text), ", ", t.hl(f"{f['qualified']:,}"), noun,
                 t.hl(f"{f['penetration']:.1f}%"), ") in ", t.hl(f["listener"]), " streamed music from ",
@@ -116,10 +117,10 @@ def insight_children(artist_cc, year, listener_cc, genre):
     month_name, month_streams = f["peak_month"]
     kpis = [("Qualified listeners", f"{f['qualified']:,} / {f['total_listeners']:,}"),
             ("Penetration", f"{f['penetration']:.1f}%"),
-            ("Streams" + (f" · {f['genre']}" if genre else ""),
+            ((f"{f['genre']} streams" if genre else "Streams"),
              f"{f['genre_streams']:,}" if genre else f"{f['total_streams']:,}"),
-            ("Peak month", f"{month_name} · {month_streams:,}"),
-            ("Peak day", f"{day.day} {day:%b} · {f['peak_day'][1]:,}")]
+            ("Peak month", f"{month_name} ({month_streams:,} streams)"),
+            ("Peak day", f"{day.day} {day:%B} ({f['peak_day'][1]:,} streams)")]
     if genre:
         kpis.insert(3, ("Genre share", f"{f['genre_share']:.1f}%"))
     return [head, html.P(sentence, className="insight-text"),

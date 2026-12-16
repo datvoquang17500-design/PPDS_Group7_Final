@@ -77,13 +77,18 @@ def year_label(year):
     return f"{year} YTD" if is_ytd(year) else str(year)
 
 
+def year_phrase(year):
+    """'2025' or '2026 (year to date)' for use inside a sentence."""
+    return f"{year} (year to date)" if is_ytd(year) else str(year)
+
+
 def period_end(year):
     """Last day of data inside the reporting year."""
     return min(pd.Timestamp(int(year), 12, 31), DATA_END)
 
 
 def ytd_note(year):
-    return f"Year to date: data until {period_end(year):%d %b %Y}" if is_ytd(year) else ""
+    return f"Data for {year} runs only until {period_end(year).day} {period_end(year):%B %Y}" if is_ytd(year) else ""
 
 
 # ---------------------------------------------------------------- WHERE (map, Top 5, insight)
