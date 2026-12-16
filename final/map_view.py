@@ -1,170 +1,115 @@
-"""
-View 1 · WHERE (David) — Team 7 dashboard
-Question: In which overseas country does music from a chosen artist country have the most fans?
+"""View 1 · WHERE (David) — Annual Global Music Market Review
+Question: In which listener countries is music from the selected artist country most popular?
 
-Fan (assumption): a listener with >= 8 streams of songs by artists from the chosen country.
-Fan %  = fans in listener country C / all listeners in C
-Run:   python final/map_view.py   then open http://127.0.0.1:8050
+Map metric (this view only): Qualified Listener Penetration (%), Total Qualified Listeners, Total Listeners.
+It changes ONLY the map colours, the legend and the Top 5 cards.
+A click on the map or on a Top 5 card selects the listener country (shared store 'selected-cc').
+All numbers come from data_logic.market_table().
 """
-import os
-import sqlite3
-import pandas as pd
-import plotly.express as px
 import plotly.graph_objects as go
-from dash import ALL, Dash, dcc, html, Input, Output, State, ctx
+from dash import ALL, Input, Output, State, ctx, dcc, html, no_update
 
-DB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "spotify_dashboard.db")
-FAN_MIN_STREAMS = 8      # streams needed to count as a fan
-MIN_LISTENERS = 30       # countries with fewer listeners are not coloured
+import data_logic as dl
+import theme as t
 
-con = sqlite3.connect(DB)
-countries = pd.read_sql("SELECT country_code, country_name FROM Country ORDER BY country_name", con)
-# The company only works with music from these artist countries (it cannot cover every market).
-# All other artists stay in the data: they are part of each listener country's total listening.
-COVERED = ["KOR", "JPN", "TWN", "VNM", "USA", "GBR"]
-artist_countries = pd.read_sql(
-    """SELECT DISTINCT c.country_code, c.country_name
-       FROM Artist a JOIN Country c ON a.country_code = c.country_code
-       ORDER BY c.country_name""", con)
-listeners = pd.read_sql(
-    """SELECT l.country_code, c.country_name, COUNT(*) AS listeners
-       FROM Listener l JOIN Country c ON l.country_code = c.country_code
-       GROUP BY l.country_code""", con)
-# streams per listener per artist country (one JOIN across 4 tables)
-per_listener = pd.read_sql(
-    """SELECT l.listener_id, l.country_code AS listener_cc, a.country_code AS artist_cc,
-              COUNT(*) AS streams
-       FROM Streaming s
-       JOIN Listener l ON s.listener_id = l.listener_id
-       JOIN Song so    ON s.song_id     = so.song_id
-       JOIN Artist a   ON so.artist_id  = a.artist_id
-       GROUP BY l.listener_id, a.country_code""", con)
-con.close()
-name_of = dict(zip(countries.country_code, countries.country_name))
-
-
-def fan_table(artist_cc):
-    """Fans of music from artist_cc, per listener country."""
-    sel = per_listener[per_listener.artist_cc == artist_cc]
-    fans = (sel[sel.streams >= FAN_MIN_STREAMS]
-            .groupby("listener_cc").size().rename("fans").reset_index()
-            .rename(columns={"listener_cc": "country_code"}))
-    df = listeners.merge(fans, on="country_code", how="left").fillna({"fans": 0})
-    df["fans"] = df.fans.astype(int)
-    df["fan_pct"] = (df.fans / df.listeners * 100).round(1)
-    df["status"] = "ok"
-    df.loc[df.country_code == artist_cc, "status"] = "home"
-    df.loc[(df.listeners < MIN_LISTENERS) & (df.status == "ok"), "status"] = "too few listeners"
-    return df
-
-
-METRICS = {"fan_pct": "% fans of total listeners", "fans": "Total fans", "listeners": "Total listeners"}
-
-
-def map_controls():
-    """Top control bar. artist-cc is shared with Views 2 and 3."""
-    return html.Div(style={"display": "flex", "gap": "32px", "alignItems": "flex-end", "marginBottom": "12px"}, children=[
-        html.Div([html.Label("Artist country", style={"fontWeight": "bold"}),
-                  dcc.Dropdown(id="artist-cc", value="KOR", clearable=False, style={"width": "240px"},
-                               options=[{"label": n, "value": c} for c, n in artist_countries.values if c in COVERED])]),
-        html.Div([html.Label("Colour the map by", style={"fontWeight": "bold"}),
-                  dcc.RadioItems(id="metric", value="fan_pct", inline=True, inputStyle={"marginRight": "4px"},
-                                 labelStyle={"marginRight": "16px"},
-                                 options=[{"label": v, "value": k} for k, v in METRICS.items()])]),
-        html.Div(id="selected-label", style={"marginLeft": "auto", "fontWeight": "bold"}),
-    ])
-
-
-def top5_row():
-    return html.Div(id="top5", style={"display": "flex", "gap": "10px", "margin": "4px 0 8px"})
-
-
-def map_layout():
-    """Top 5 row + map. Default selected country = top % fans for the default artist country."""
-    default = fan_table("KOR").query("status == 'ok'").sort_values("fan_pct").country_code.iloc[-1]
-    return html.Div([
-        dcc.Graph(id="map", style={"height": "620px"}, config={"displayModeBar": False}),
-        dcc.Store(id="selected-cc", data=default),   # the clicked listener country; Views 2 and 3 read this
-    ])
+METRICS = {
+    "penetration": "Qualified Listener Penetration (%)",
+    "qualified": "Total Qualified Listeners",
+    "total_listeners": "Total Listeners",
+}
+SHORT = {"penetration": "Penetration", "qualified": "Qualified listeners", "total_listeners": "Listeners"}
+DEFAULT_METRIC = "penetration"
 
 
 def fmt(metric, v):
-    return f"{v:.1f}%" if metric == "fan_pct" else f"{int(v):,}"
+    return f"{v:.1f}%" if metric == "penetration" else f"{int(v):,}"
+
+
+def map_section():
+    return html.Div(className="card", children=[
+        html.Div(className="card-head", children=[
+            html.Div(id="map-title", className="chart-title"),
+            dcc.RadioItems(id="map-metric", value=DEFAULT_METRIC, inline=True, className="metric-toggle",
+                           options=[{"label": v, "value": k} for k, v in METRICS.items()]),
+        ]),
+        html.Div(id="top5", className="top5"),
+        dcc.Graph(id="map", style={"height": "470px"}, config={"displayModeBar": False, "scrollZoom": False}),
+        html.Div(className="map-foot", children=[
+            html.Span(className="swatch", style={"background": t.HOME_GREY}), "Home market (not ranked)",
+            html.Span(className="swatch", style={"background": t.LAND, "border": "1px solid #ddd", "marginLeft": "14px"}),
+            "No listener data",
+            html.Span(f"Qualified Listener = ≥{dl.QUALIFIED_MIN_STREAMS} streams of the artist country's music "
+                      "within the selected year", style={"marginLeft": "auto"}),
+        ]),
+    ])
+
+
+def make_map(artist_cc, year, metric, selected):
+    df = dl.market_table(artist_cc, int(year))
+    ok = df[df.status == "ok"]
+    other = df[df.status != "ok"]
+    fig = go.Figure(go.Choropleth(
+        locations=ok.country_code, z=ok[metric], colorscale=t.MAP_SCALE, zmin=0,
+        marker_line_color="white", marker_line_width=0.6,
+        customdata=ok[["country_name", "penetration", "qualified", "total_listeners"]].values,
+        hovertemplate="<b>%{customdata[0]}</b><br>Penetration: %{customdata[1]:.1f}%"
+                      "<br>Qualified listeners: %{customdata[2]:,}<br>Total listeners: %{customdata[3]:,}<extra></extra>",
+        colorbar=dict(title=dict(text=SHORT[metric], font=dict(size=11)), thickness=10, len=0.55,
+                      ticksuffix="%" if metric == "penetration" else "", x=0.99, outlinewidth=0),
+    ))
+    if len(other):
+        fig.add_trace(go.Choropleth(
+            locations=other.country_code, z=[0] * len(other), showscale=False,
+            colorscale=[[0, t.HOME_GREY], [1, t.HOME_GREY]], marker_line_color="white",
+            text=other.country_name + " · " + other.status, hovertemplate="%{text}<extra></extra>"))
+    if selected:
+        fig.add_trace(go.Choropleth(locations=[selected], z=[0], showscale=False, hoverinfo="skip",
+                                    colorscale=[[0, "rgba(0,0,0,0)"], [1, "rgba(0,0,0,0)"]],
+                                    marker_line_color=t.ACCENT_DARK, marker_line_width=3))
+    fig.update_geos(showframe=False, showcoastlines=False, projection_type="equirectangular",
+                    showcountries=True, countrycolor="white", landcolor=t.LAND, showocean=False,
+                    lataxis_range=[-56, 84], bgcolor="rgba(0,0,0,0)")
+    fig.update_layout(margin=dict(l=0, r=0, t=0, b=0), paper_bgcolor="rgba(0,0,0,0)",
+                      font=dict(family=t.FONT), uirevision="map")
+    return fig
+
+
+def make_top5(artist_cc, year, metric, selected):
+    df = dl.market_table(artist_cc, int(year))
+    top = df[df.status == "ok"].sort_values([metric, "country_name"], ascending=[False, True]).head(5)
+    return [html.Button(
+        id={"type": "top5-card", "index": r.country_code}, n_clicks=0, title=f"Select {r.country_name}",
+        className="top5-card selected" if r.country_code == selected else "top5-card",
+        children=[html.Div(f"#{i}", className="rank"),
+                  html.Div(r.country_name, className="country"),
+                  html.Div(fmt(metric, r[metric]), className="value")])
+        for i, (_, r) in enumerate(top.iterrows(), start=1)]
 
 
 def register_map_callbacks(app):
-    @app.callback(Output("map", "figure"), Output("top5", "children"),
-                  Input("artist-cc", "value"), Input("metric", "value"), Input("selected-cc", "data"))
-    def update_map(artist_cc, metric, selected):
-        df = fan_table(artist_cc)
-        ok = df[df.status == "ok"]
-        label = METRICS[metric]
-        fig = px.choropleth(ok, locations="country_code", color=metric, color_continuous_scale="Greens",
-                            hover_name="country_name",
-                            hover_data={"country_code": False, "fan_pct": ":.1f", "fans": True, "listeners": True},
-                            labels={"fan_pct": "% fans", "fans": "Fans", "listeners": "Listeners"})
-        grey = df[df.status != "ok"]
-        fig.add_trace(go.Choropleth(locations=grey.country_code, z=[0] * len(grey), showscale=False,
-                                    colorscale=[[0, "#c8c8c8"], [1, "#c8c8c8"]],
-                                    text=grey.country_name + " (" + grey.status + ")", hoverinfo="text"))
-        if selected:
-            fig.add_trace(go.Choropleth(locations=[selected], z=[0], showscale=False, hoverinfo="skip",
-                                        colorscale=[[0, "rgba(0,0,0,0)"], [1, "rgba(0,0,0,0)"]],
-                                        marker_line_color="#d62728", marker_line_width=3))
-        fig.update_geos(showframe=False, showcoastlines=False, projection_type="equirectangular",
-                        showcountries=True, countrycolor="#ffffff", landcolor="#eeeeee",
-                        lataxis_range=[-58, 85])
-        fig.update_layout(margin=dict(l=0, r=0, t=40, b=0), coloraxis_colorbar_title=label.replace(" of ", "<br>of "),
-                          coloraxis_colorbar=dict(len=0.6, thickness=12),
-                          title=dict(text=f"{label} · {name_of[artist_cc]} music<br><sup>click a country to see its genres and timeline</sup>",
-                                     font_size=15))
+    @app.callback(Output("map", "figure"), Output("top5", "children"), Output("map-title", "children"),
+                  Input("artist-cc", "value"), Input("year", "value"), Input("map-metric", "value"),
+                  Input("selected-cc", "data"))
+    def update_map(artist_cc, year, metric, selected):
+        title = ["Global Distribution of ", t.hl(dl.name(artist_cc)), " Music · ", t.hl(dl.year_label(year))]
+        return make_map(artist_cc, year, metric, selected), make_top5(artist_cc, year, metric, selected), title
 
-        top = ok.sort_values(metric, ascending=False).head(5)
-        cards = [html.Button(id={"type": "top5-card", "index": r.country_code}, n_clicks=0,
-                             title=f"Show {r.country_name}",
-                             style={"flex": "1", "background": "#E8F5E9" if r.country_code != selected else "#C8E6C9",
-                                    "border": "none", "borderRadius": "6px", "padding": "6px 12px",
-                                    "textAlign": "left", "cursor": "pointer", "fontFamily": "Arial"},
-                             children=[
-                    html.Div(f"#{i} {r.country_name}", style={"fontSize": "13px", "color": "#145A32"}),
-                    html.Div(fmt(metric, r[metric]), style={"fontSize": "20px", "fontWeight": "bold", "color": "#145A32"}),
-                 ]) for i, (_, r) in enumerate(top.iterrows(), start=1)]
-        return fig, [html.Div(f"Top 5 · {label}", style={"alignSelf": "center", "fontWeight": "bold", "width": "130px", "fontSize": "14px"})] + cards
-
-    @app.callback(Output("selected-cc", "data"),
+    @app.callback(Output("selected-cc", "data"), Output("map", "clickData"),
                   Input("map", "clickData"), Input({"type": "top5-card", "index": ALL}, "n_clicks"),
+                  Input("artist-cc", "value"), Input("year", "value"), Input("reset-all", "n_clicks"),
                   State("selected-cc", "data"), prevent_initial_call=True)
-    def select_country(map_click, card_clicks, current):
-        """A click on the map or on a Top 5 card selects the listener country (for Views 2 and 3)."""
+    def select_country(map_click, _cards, artist_cc, year, _reset, current):
+        """Map click and Top 5 click do exactly the same thing. Filters / Clear All clear the selection."""
         trigger = ctx.triggered_id
+        if trigger in ("artist-cc", "year", "reset-all"):
+            return None, None
+        cc = None
         if trigger == "map" and map_click:
-            return map_click["points"][0]["location"]
-        if isinstance(trigger, dict) and ctx.triggered[0]["value"]:   # ignore cards being redrawn (n_clicks = 0)
-            return trigger["index"]
-        return current
-
-    @app.callback(Output("selected-label", "children"),
-                  Input("selected-cc", "data"), Input("artist-cc", "value"))
-    def show_selected(cc, artist_cc):
-        if not cc:
-            return "Selected: none (click a country)"
-        row = fan_table(artist_cc).set_index("country_code").loc[cc]
-        return f"Selected: {row.country_name} · {row.fan_pct}% fans ({row.fans:,}/{row.listeners:,} listeners)"
-
-
-def create_app():
-    """Standalone map view: python map_view.py"""
-    app = Dash(__name__)
-    app.title = "Where are the fans?"
-    app.layout = html.Div(style={"fontFamily": "Arial", "maxWidth": "1200px", "margin": "auto", "padding": "16px"}, children=[
-        html.H2("Where are the overseas fans?", style={"marginBottom": "4px", "color": "#145A32"}),
-        html.Div(f"Fan = listener with ≥{FAN_MIN_STREAMS} streams of songs by artists from the selected country · real songs & artists, synthetic listeners & streams (Jan 2024 – Nov 2026)",
-                 style={"color": "#666", "marginBottom": "12px"}),
-        map_controls(), top5_row(), map_layout(),
-    ])
-    register_map_callbacks(app)
-    return app
-
-
-if __name__ == "__main__":
-    create_app().run(debug=False)
+            cc = map_click["points"][0].get("location")
+        elif isinstance(trigger, dict) and ctx.triggered[0]["value"]:   # ignore cards being redrawn (n_clicks 0)
+            cc = trigger["index"]
+        clear_click = None if trigger == "map" else no_update
+        if cc and cc != current and dl.selectable(artist_cc, year, cc):
+            return cc, clear_click
+        # nothing new: do NOT re-send the same country, or genre/timeline would reset
+        return no_update, clear_click

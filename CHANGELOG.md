@@ -1,0 +1,49 @@
+# Changelog
+
+## 2026-12-16 · Redesign: Annual Global Music Market Review
+
+### Business framing
+- New title **Annual Global Music Market Review** and subtitle *Understanding global music demand to support annual artist-country promotion decisions.*
+- One story: **WHERE** (map) → **WHAT** (genre) → **WHEN** (timeline) → **Key insight**.
+
+### Global filters and state
+- Header holds the only global filters: **Artist Country** (6 managed countries, default South Korea) and **Year** (2024, 2025, 2026 YTD, default 2025), plus one **Reset All** button.
+- Shared state: `artist-cc`, `year`, `selected-cc` (listener country), `selected-genre`. Map-only state: `map-metric`. Timeline-only state: `timeline-month`.
+- Changing Artist Country or Year clears the selected country and genre and sends the timeline back to Monthly.
+- **Reset All** restores artist country, year, map metric, clears country + genre, timeline back to Monthly, and hides Genre, Timeline and Insight.
+
+### Layout
+- Opening state shows only the header, Top 5 cards and the map.
+- After a country is selected: map + Top 5 on the left, Genre (top) and Timeline (bottom) on the right, Key insight across the bottom.
+- Top 5 cards live inside the map card. One card style, one green palette, one font for all views (`final/theme.py`, `final/assets/style.css`).
+- Dynamic values in every title and in the insight are bold green.
+
+### Map (WHERE)
+- Metrics renamed: Qualified Listener Penetration (%), Total Qualified Listeners, Total Listeners. The selector sits inside the map card and only changes the map, legend and Top 5.
+- **Qualified Listener is now annual** (≥ 8 streams inside the selected year). The old cumulative "Fan" count since Jan 2024 is removed.
+- Home market shown in grey and not ranked or selectable; countries with no listener data stay light grey (not mixed with zero).
+- Selected country has a dark outline and its Top 5 card turns solid green. Map click and Top 5 click run the same code.
+
+### Genre bar (WHAT)
+- Uses the global year (before: all years together).
+- Average / benchmark line removed. Bars sorted high → low, % labels, streams on hover, total streams shown.
+- Click a bar to select a genre (highlighted, filters timeline + insight); click it again or **✕ Clear genre** to deselect.
+
+### Timeline (WHEN)
+- Removed: timeline Year dropdown, yearly level, hourly level, cumulative Fans line.
+- Two levels only: Monthly → click a month → Daily, with **◀ Back to Monthly Chart** (shown only on Daily).
+- Bars = Total Streams (left axis), line = Unique Listeners (right axis).
+- **Peak Streaming** annotation on the period with the most streams (genre-only when a genre is selected).
+- 2026 shows Jan–Nov only and Nov 1–28, labelled YTD.
+
+### Insight (new)
+- Generated from the same functions as the charts; two templates (no genre / with genre); clear message when there is no data.
+- KPI chips: qualified listeners / active listeners, penetration, streams, genre share, peak month, peak day.
+
+### Code
+- New `final/data_logic.py`: every number on screen comes from here (one database read at start-up).
+- New `final/theme.py` + `final/assets/style.css`.
+- Removed the stand-alone `create_app()` versions of each view (they had their own filters and could show different numbers). Run the full dashboard with `python final/app.py`.
+- Fixed: Top 5 cards being redrawn no longer re-sends the same country (that used to reset the genre and timeline).
+- New `sql/verify_annual_review.sql` checks the on-screen numbers independently.
+- Database and data unchanged. Render start command unchanged: `gunicorn --chdir final app:server`.
