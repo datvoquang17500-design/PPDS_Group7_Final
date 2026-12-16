@@ -18,10 +18,10 @@ and is never shown as a full year.
   up across years.
 - **Total Qualified Listeners** = number of unique qualified listeners in the listener country.
 
-## 2. Total Listeners and Penetration
-- **Total Listeners** = unique listeners in the listener country with **at least one stream of any music**
+## 2. Total Active Listeners and Penetration
+- **Total Active Listeners** = unique listeners in the listener country with **at least one stream of any music**
   in the selected year (active listeners). It does not depend on the artist country.
-- **Qualified Listener Penetration (%)** = Qualified Listeners ÷ Total Listeners × 100, both for the same
+- **Qualified Listener Penetration (%)** = Qualified Listeners ÷ Total Active Listeners × 100, both for the same
   country and the same year.
 - The artist's **home market** is not ranked (grey). Countries with fewer than 30 active listeners would be
   shown as "too few listeners" (none in the current data). A country with qualified listeners = 0 is a real
@@ -42,9 +42,9 @@ and is never shown as a full year.
 ## 5. Peak period
 - **Peak** = the period with the most **Total Streams** in the current scope (the earliest one if tied).
 - Monthly view → peak month; Daily view → peak day of that month.
-- **Insight peak date** = the day with the most streams in the whole selected year (same scope; genre-only if a
-  genre is selected). The peak month and peak day are both shown as KPI chips because the busiest day is not
-  always in the busiest month.
+- The Key Insight names both: the **peak month** (most streams of any month) and the **peak day** (the day with
+  the most streams in the whole year). Both use the same scope, genre-only if a genre is selected. The busiest
+  day is not always inside the busiest month.
 
 ## 6. How the four views stay consistent
 | View | Artist country | Year | Listener country | Genre | Metric toggle |

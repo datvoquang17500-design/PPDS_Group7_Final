@@ -15,9 +15,19 @@ import theme as t
 METRICS = {
     "penetration": "Qualified Listener Penetration (%)",
     "qualified": "Total Qualified Listeners",
-    "total_listeners": "Total Listeners",
+    "total_listeners": "Total Active Listeners",
 }
-SHORT = {"penetration": "Penetration", "qualified": "Qualified listeners", "total_listeners": "Listeners"}
+SHORT = {"penetration": "Penetration", "qualified": "Qualified listeners", "total_listeners": "Active listeners"}
+TOP5_TITLE = {"penetration": "Top 5 Markets by Qualified Listener Penetration",
+              "qualified": "Top 5 Markets by Qualified Listeners",
+              "total_listeners": "Top 5 Markets by Total Active Listeners"}
+DEFINITIONS = {
+    "penetration": "Qualified Listeners / Total Active Listeners × 100%.",
+    "qualified": f"A unique listener who streamed music from the selected artist country at least "
+                 f"{dl.QUALIFIED_MIN_STREAMS} times within the selected reporting year.",
+    "total_listeners": "Unique listeners who streamed any music in the selected listener market "
+                       "during the selected reporting year.",
+}
 DEFAULT_METRIC = "penetration"
 
 
@@ -28,10 +38,14 @@ def fmt(metric, v):
 def map_section():
     return html.Div(className="card", children=[
         html.Div(className="card-head", children=[
-            html.Div(id="map-title", className="chart-title"),
+            html.Div([html.Div(id="map-title", className="chart-title"),
+                      html.Div("Select a market to explore its genre distribution and streaming trends.",
+                               className="chart-sub")]),
             dcc.RadioItems(id="map-metric", value=DEFAULT_METRIC, inline=True, className="metric-toggle",
-                           options=[{"label": v, "value": k} for k, v in METRICS.items()]),
+                           options=[{"label": html.Span([v, t.info(DEFINITIONS[k], "right" if k == "total_listeners" else "center")]),
+                                     "value": k} for k, v in METRICS.items()]),
         ]),
+        html.Div(id="top5-title", className="section-label"),
         html.Div(id="top5", className="top5"),
         html.Div(className="map-wrap", children=dcc.Graph(
             id="map", className="map-graph", responsive=True,
@@ -40,8 +54,8 @@ def map_section():
             html.Span(className="swatch", style={"background": t.HOME_GREY}), "Home market (not ranked)",
             html.Span(className="swatch", style={"background": t.LAND, "border": "1px solid #ccc", "marginLeft": "14px"}),
             "No listener data",
-            html.Span(f"A qualified listener streams music from the selected artist country at least "
-                      f"{dl.QUALIFIED_MIN_STREAMS} times within the selected year.", style={"marginLeft": "auto"}),
+            html.Span(f"Qualified listener: at least {dl.QUALIFIED_MIN_STREAMS} streams of the selected artist "
+                      "country's music within the reporting year.", className="foot-def"),
         ]),
     ])
 
@@ -95,11 +109,13 @@ def make_top5(artist_cc, year, metric, selected):
 
 def register_map_callbacks(app):
     @app.callback(Output("map", "figure"), Output("top5", "children"), Output("map-title", "children"),
+                  Output("top5-title", "children"),
                   Input("artist-cc", "value"), Input("year", "value"), Input("map-metric", "value"),
                   Input("selected-cc", "data"))
     def update_map(artist_cc, year, metric, selected):
         title = ["Global distribution of music from ", t.hl(dl.name(artist_cc)), " in ", t.hl(dl.year_phrase(year))]
-        return make_map(artist_cc, year, metric, selected), make_top5(artist_cc, year, metric, selected), title
+        return (make_map(artist_cc, year, metric, selected), make_top5(artist_cc, year, metric, selected), title,
+                TOP5_TITLE[metric])
 
     @app.callback(Output("selected-cc", "data"), Output("map", "clickData"),
                   Input("map", "clickData"), Input({"type": "top5-card", "index": ALL}, "n_clicks"),

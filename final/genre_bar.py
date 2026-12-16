@@ -18,12 +18,15 @@ HEIGHT = 205
 
 def genre_section():
     return html.Div(className="card", children=[
-        html.Div(className="card-head", children=[
-            html.Div(id="genre-title", className="chart-title"),
+        html.Div(id="genre-title", className="chart-title"),
+        html.Div(className="sub-row", children=[
+            html.Div(["Share of total streams by genre. Select a genre to explore its streaming trend.",
+                      t.info("Genre Share = streams of the genre / total streams across all genres in the "
+                             "selected market and reporting year. It is a share of streaming volume, not of "
+                             "listeners.")], className="chart-sub"),
             html.Button("✕ Clear genre", id="genre-clear", n_clicks=0, className="link-btn",
                         style={"display": "none"}),
         ]),
-        html.Div("Bars show the share of streams. Click a bar to filter the timeline.", className="chart-sub"),
         dcc.Graph(id="genre-chart", style={"height": f"{HEIGHT}px"}, config={"displayModeBar": False}),
     ])
 

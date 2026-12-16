@@ -19,6 +19,11 @@ def hl(text):
     return html.B(text, className="hl")
 
 
+def info(tip, align="center"):
+    """Small (i) icon; the definition shows as a tooltip on hover. align: center | right."""
+    return html.Span("i", className=f"info tip-{align}", tabIndex="0", **{"data-tip": tip})
+
+
 def base_layout(fig, height):
     fig.update_layout(template="plotly_white", height=height, font=dict(family=FONT, color=TEXT, size=13),
                       paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)")

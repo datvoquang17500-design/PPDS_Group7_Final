@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-16 · Microcopy and clarity refinement
+- Map: one-line hint under the title, dynamic "Top 5 Markets by …" label, metric renamed to Total Active Listeners, and an (i) tooltip with the definition beside each metric.
+- Genre: subtitle "Share of total streams by genre. Select a genre to explore its streaming trend." plus a Genre Share tooltip. Clear genre sits on the subtitle row, like Back to Monthly Chart.
+- Timeline: monthly / daily subtitles, one tooltip for Total Streams, Unique Listeners (counted per period) and Peak; peak label "Peak streaming in July: 158 streams."
+- Key Insight: factual summary that names both the peak month and the peak day; KPI chips cut to Active listeners and Streams so values are not repeated.
+- Smaller screens: columns stack, filters and Top 5 cards wrap, no horizontal scrolling.
+- Data logic unchanged.
+
 ## 2026-12-16 · Polish after David's review
 - Chart titles written as full phrases without "·" separators (for example "Monthly streaming trend of Pop music from South Korea in Vietnam in 2025"). Peak label, notes and footer rewritten as sentences.
 - Green accent borders removed from all blocks; Top 5 cards and buttons have no borders.

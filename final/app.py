@@ -92,7 +92,7 @@ def year_note(year):
 
 def insight_children(artist_cc, year, listener_cc, genre):
     f = dl.insight_facts(artist_cc, year, listener_cc, genre)
-    head = html.Div("Key insight", className="insight-label")
+    head = html.Div("Key Insight", className="insight-label")
     if f is None or f["total_streams"] == 0:
         return [head, html.P(["No streams of ", t.hl(dl.name(artist_cc)), " music were recorded in ",
                               t.hl(dl.name(listener_cc)), " in ", t.hl(dl.year_phrase(year)),
@@ -105,25 +105,22 @@ def insight_children(artist_cc, year, listener_cc, genre):
     end = dl.period_end(year)
     year_text = f"{year} (year to date, until {end.day} {end:%B})" if dl.is_ytd(year) else str(year)
     noun = " qualified listener (" if f["qualified"] == 1 else " qualified listeners ("
-    sentence = ["In ", t.hl(year_text), ", ", t.hl(f"{f['qualified']:,}"), noun,
-                t.hl(f"{f['penetration']:.1f}%"), ") in ", t.hl(f["listener"]), " streamed music from ",
-                t.hl(f["artist"]), "."]
+    month_name, _ = f["peak_month"]
+    # descriptive only: who streamed, how much (genre), and when it peaked
+    text = ["In ", t.hl(year_text), ", ", t.hl(f"{f['qualified']:,}"), noun,
+            t.hl(f"{f['penetration']:.1f}%"), ") in ", t.hl(f["listener"]), " streamed music from ",
+            t.hl(f["artist"]), ". "]
     if genre:
-        sentence += [" ", t.hl(f["genre"]), " accounted for ", t.hl(f"{f['genre_share']:.1f}%"),
-                     " of total streams, with its highest streaming activity recorded on ", t.hl(day_text), "."]
+        text += [t.hl(f["genre"]), " accounted for ", t.hl(f"{f['genre_share']:.1f}%"), " of total streams. ",
+                 "Monthly ", t.hl(f["genre"]), " streaming peaked in ", t.hl(month_name),
+                 ", while its highest daily activity occurred on ", t.hl(day_text), "."]
     else:
-        sentence[-1] = ", with the highest streaming activity recorded on "
-        sentence += [t.hl(day_text), "."]
-    month_name, month_streams = f["peak_month"]
-    kpis = [("Qualified listeners", f"{f['qualified']:,} / {f['total_listeners']:,}"),
-            ("Penetration", f"{f['penetration']:.1f}%"),
-            ((f"{f['genre']} streams" if genre else "Streams"),
-             f"{f['genre_streams']:,}" if genre else f"{f['total_streams']:,}"),
-            ("Peak month", f"{month_name} ({month_streams:,} streams)"),
-            ("Peak day", f"{day.day} {day:%B} ({f['peak_day'][1]:,} streams)")]
-    if genre:
-        kpis.insert(3, ("Genre share", f"{f['genre_share']:.1f}%"))
-    return [head, html.P(sentence, className="insight-text"),
+        text += ["Monthly streaming peaked in ", t.hl(month_name),
+                 ", while the highest daily activity occurred on ", t.hl(day_text), "."]
+    kpis = [("Active listeners", f"{f['total_listeners']:,}"),
+            (f"{f['genre']} streams" if genre else "Total streams",
+             f"{f['genre_streams']:,} of {f['total_streams']:,}" if genre else f"{f['total_streams']:,}")]
+    return [html.Div([head, html.P(text, className="insight-text")], className="insight-main"),
             html.Div([html.Div([html.Div(k, className="kpi-label"), html.Div(v, className="kpi-value")],
                                className="kpi") for k, v in kpis], className="kpis")]
 

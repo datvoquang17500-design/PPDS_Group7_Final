@@ -23,7 +23,11 @@ def timeline_section():
     return html.Div(className="card", children=[
         html.Div(id="timeline-title", className="chart-title"),
         html.Div(className="sub-row", children=[
-            html.Div(id="timeline-sub", className="chart-sub"),
+            html.Div([html.Span(id="timeline-sub"),
+                      t.info("Total Streams: number of streams in each period. Unique Listeners: distinct "
+                             "listeners in each period, counted separately for every month or day, not added "
+                             "up across the year. Peak = the period with the most streams.")],
+                     className="chart-sub"),
             html.Button("◀ Back to Monthly Chart", id="timeline-back", n_clicks=0, className="link-btn",
                         style={"display": "none"}),
         ]),
@@ -52,7 +56,7 @@ def make_timeline_figure(artist_cc, year, listener_cc, genre, month):
                              hovertemplate="Unique listeners: %{y:,}<extra></extra>"))
     n = int(pk.streams)
     when = f"in {pk.period:%B}" if month is None else f"on {pk.period.day} {pk.period:%B}"
-    fig.add_annotation(x=x[pk_i], y=n, text=f"Peak streaming {when} with {n:,} stream{'' if n == 1 else 's'}",
+    fig.add_annotation(x=x[pk_i], y=n, text=f"Peak streaming {when}: {n:,} stream{'' if n == 1 else 's'}.",
                        showarrow=True, arrowhead=2, arrowcolor=t.ACCENT, ax=0, ay=-22,
                        font=dict(color=t.ACCENT_DARK, size=12), bgcolor="white", borderpad=3)
     if month is None:
@@ -103,8 +107,9 @@ def register_timeline_callbacks(app):
         when = dl.year_phrase(year) if month is None else f"{calendar.month_name[month]} {year}"
         title = [f"{level} streaming trend of "] + music + [" from ", t.hl(dl.name(artist_cc)), " in ",
                  t.hl(dl.name(listener_cc)), " in ", t.hl(when)]
-        sub = "Click a month to see its daily streams." if month is None else "Each bar is one day."
-        if dl.is_ytd(year):
-            sub += f" {dl.ytd_note(year)}."
+        sub = ("Select a month to explore daily streaming activity." if month is None
+               else "Daily streaming activity for the selected month.")
+        if dl.is_ytd(year) and month is None:
+            sub += f" Data until {dl.period_end(year).day} {dl.period_end(year):%B}."
         back = {"display": "inline-block"} if month is not None else {"display": "none"}
         return make_timeline_figure(artist_cc, year, listener_cc, genre, month), title, sub, back
