@@ -54,4 +54,3 @@ Rebuild the database: `python scripts/generate_data.py universal_top_spotify_son
 
 ### Check values
 `sql/verify_annual_review.sql` (South Korea music · Vietnam · 2025): qualified 68 / 150 = 45.3 %, 1,003 streams, Pop 841 (83.8 %), peak month July (185 streams), peak day 6 Jun 2025 (15 streams).
-The older `sql/verify_*.sql` files check the previous all-years "fan" version and are kept for the record.

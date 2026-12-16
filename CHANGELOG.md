@@ -45,5 +45,5 @@
 - New `final/theme.py` + `final/assets/style.css`.
 - Removed the stand-alone `create_app()` versions of each view (they had their own filters and could show different numbers). Run the full dashboard with `python final/app.py`.
 - Fixed: Top 5 cards being redrawn no longer re-sends the same country (that used to reset the genre and timeline).
-- New `sql/verify_annual_review.sql` checks the on-screen numbers independently.
+- New `sql/verify_annual_review.sql` checks the on-screen numbers independently. Old `sql/verify_*.sql` files (cumulative fan logic) and the old map screenshot removed.
 - Database and data unchanged. Render start command unchanged: `gunicorn --chdir final app:server`.
