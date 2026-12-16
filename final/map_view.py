@@ -54,8 +54,6 @@ def map_section():
             html.Span(className="swatch", style={"background": t.HOME_GREY}), "Home market (not ranked)",
             html.Span(className="swatch", style={"background": t.LAND, "border": "1px solid #ccc", "marginLeft": "14px"}),
             "No listener data",
-            html.Span(f"Qualified listener: at least {dl.QUALIFIED_MIN_STREAMS} streams of the selected artist "
-                      "country's music within the reporting year.", className="foot-def"),
         ]),
     ])
 
