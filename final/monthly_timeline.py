@@ -46,7 +46,7 @@ def make_timeline_figure(artist_cc, year, listener_cc, genre, month):
     x = list(s.label)      # category axis: hover shows the month / day name
     pk = dl.peak(s)
     pk_i = int(s.streams.idxmax())
-    colors = [t.ACCENT if i == pk_i else t.MID for i in range(len(s))]
+    colors = [t.PEAK if i == pk_i else t.MID for i in range(len(s))]
     fig = go.Figure()
     fig.add_trace(go.Bar(x=x, y=s.streams, name="Total Streams (streams)", marker_color=colors,
                          hovertemplate="Streams: %{y:,}<extra></extra>"))
@@ -57,8 +57,8 @@ def make_timeline_figure(artist_cc, year, listener_cc, genre, month):
     n = int(pk.streams)
     when = f"in {pk.period:%B}" if month is None else f"on {pk.period.day} {pk.period:%B}"
     fig.add_annotation(x=x[pk_i], y=n, text=f"Peak streaming {when}: {n:,} stream{'' if n == 1 else 's'}.",
-                       showarrow=True, arrowhead=2, arrowcolor=t.ACCENT, ax=0, ay=-22,
-                       font=dict(color=t.ACCENT_DARK, size=12), bgcolor="white", borderpad=3)
+                       showarrow=True, arrowhead=2, arrowcolor=t.PEAK, ax=0, ay=-22,
+                       font=dict(color="#9A5B00", size=12), bgcolor="white", borderpad=3)
     if month is None:
         tickvals = x
     else:   # every 5th day

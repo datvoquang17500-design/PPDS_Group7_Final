@@ -18,10 +18,10 @@ and is never shown as a full year.
   up across years.
 - **Total Qualified Listeners** = number of unique qualified listeners in the listener country.
 
-## 2. Total Active Listeners and Penetration
+## 2. Total Active Listeners and Proportion
 - **Total Active Listeners** = unique listeners in the listener country with **at least one stream of any music**
   in the selected year (active listeners). It does not depend on the artist country.
-- **Qualified Listener Penetration (%)** = Qualified Listeners ÷ Total Active Listeners × 100, both for the same
+- **Qualified Listener Proportion (%)** = Qualified Listeners ÷ Total Active Listeners × 100, both for the same
   country and the same year.
 - The artist's **home market** is not ranked (grey). Countries with fewer than 30 active listeners would be
   shown as "too few listeners" (none in the current data). A country with qualified listeners = 0 is a real

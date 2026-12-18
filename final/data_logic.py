@@ -98,7 +98,7 @@ def market_table(artist_cc, year):
 
     total_listeners : unique listeners active in the year (any music)
     qualified       : unique listeners with >= 8 streams of artist_cc music in the year
-    penetration     : qualified / total_listeners * 100
+    penetration     : Qualified Listener Proportion = qualified / total_listeners * 100
     status          : 'ok' | 'home market' | 'too few listeners'
     """
     year = int(year)

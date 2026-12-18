@@ -109,3 +109,6 @@ body { margin: 0; background: #F4F6F5; }
   .metric-toggle label { margin-left: 0; margin-right: 12px; }
   .foot-def { margin-left: 0; }
 }
+.chart-sub .term { color: #45524B; font-weight: 600; }
+.chart-sub { display: block; }
+.chart-sub .info { display: inline-flex; }

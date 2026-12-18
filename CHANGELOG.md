@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-18 · Changes after user testing
+- "Penetration" renamed to **Qualified Listener Proportion** everywhere (map metric, legend, hover, Top 5 label, Key Insight now says "% of active listeners"). Calculation unchanged.
+- The meaning of a qualified listener is now shown under the map title, with the selected artist country and year, before the metric buttons and their formulas.
+- Selected country on the map has a red outline so it stands out from the green fill.
+- Timeline peak bar is amber instead of dark green, so it is not read as the selected genre.
+
 ## 2026-12-16 · Microcopy and clarity refinement
 - Map: one-line hint under the title, dynamic "Top 5 Markets by …" label, metric renamed to Total Active Listeners, and an (i) tooltip with the definition beside each metric.
 - Genre: subtitle "Share of total streams by genre. Select a genre to explore its streaming trend." plus a Genre Share tooltip. Clear genre sits on the subtitle row, like Back to Monthly Chart.
