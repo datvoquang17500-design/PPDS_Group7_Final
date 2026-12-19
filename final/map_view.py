@@ -1,7 +1,7 @@
 """View 1 · WHERE (David) — Annual Global Music Market Review
 Question: In which listener countries is music from the selected artist country most popular?
 
-Map metric (this view only): Qualified Listener Penetration (%), Total Qualified Listeners, Total Listeners.
+Map metric (this view only): Qualified Listener Proportion (%), Total Qualified Listeners, Total Active Listeners.
 It changes ONLY the map colours, the legend and the Top 5 cards.
 A click on the map or on a Top 5 card selects the listener country (shared store 'selected-cc').
 All numbers come from data_logic.market_table().
@@ -12,17 +12,19 @@ from dash import ALL, Input, Output, State, ctx, dcc, html, no_update
 import data_logic as dl
 import theme as t
 
+# order: total active listeners -> qualified listeners -> their ratio
 METRICS = {
-    "penetration": "Qualified Listener Penetration (%)",
-    "qualified": "Total Qualified Listeners",
     "total_listeners": "Total Active Listeners",
+    "qualified": "Total Qualified Listeners",
+    "penetration": "Qualified Listener Proportion (%)",
 }
-SHORT = {"penetration": "Penetration", "qualified": "Qualified listeners", "total_listeners": "Active listeners"}
-TOP5_TITLE = {"penetration": "Top 5 Markets by Qualified Listener Penetration",
+SHORT = {"penetration": "Proportion", "qualified": "Qualified listeners", "total_listeners": "Active listeners"}
+TOP5_TITLE = {"penetration": "Top 5 Markets by Qualified Listener Proportion",
               "qualified": "Top 5 Markets by Qualified Listeners",
               "total_listeners": "Top 5 Markets by Total Active Listeners"}
 DEFINITIONS = {
-    "penetration": "Qualified Listeners / Total Active Listeners × 100%.",
+    "penetration": "Share of active listeners who are qualified listeners: "
+                   "Qualified Listeners / Total Active Listeners × 100%.",
     "qualified": f"A unique listener who streamed music from the selected artist country at least "
                  f"{dl.QUALIFIED_MIN_STREAMS} times within the selected reporting year.",
     "total_listeners": "Unique listeners who streamed any music in the selected listener market "
@@ -39,10 +41,9 @@ def map_section():
     return html.Div(className="card", children=[
         html.Div(className="card-head", children=[
             html.Div([html.Div(id="map-title", className="chart-title"),
-                      html.Div("Select a market to explore its genre distribution and streaming trends.",
-                               className="chart-sub")]),
+                      html.Div(id="map-sub", className="chart-sub")]),
             dcc.RadioItems(id="map-metric", value=DEFAULT_METRIC, inline=True, className="metric-toggle",
-                           options=[{"label": html.Span([v, t.info(DEFINITIONS[k], "right" if k == "total_listeners" else "center")]),
+                           options=[{"label": html.Span([v, t.info(DEFINITIONS[k], "right" if k == "penetration" else "center")]),
                                      "value": k} for k, v in METRICS.items()]),
         ]),
         html.Div(id="top5-title", className="section-label"),
@@ -66,8 +67,8 @@ def make_map(artist_cc, year, metric, selected):
         locations=ok.country_code, z=ok[metric], colorscale=t.MAP_SCALE, zmin=0,
         marker_line_color="white", marker_line_width=0.6,
         customdata=ok[["country_name", "penetration", "qualified", "total_listeners"]].values,
-        hovertemplate="<b>%{customdata[0]}</b><br>Penetration: %{customdata[1]:.1f}%"
-                      "<br>Qualified listeners: %{customdata[2]:,}<br>Total listeners: %{customdata[3]:,}<extra></extra>",
+        hovertemplate="<b>%{customdata[0]}</b><br>Qualified listener proportion: %{customdata[1]:.1f}%"
+                      "<br>Qualified listeners: %{customdata[2]:,}<br>Active listeners: %{customdata[3]:,}<extra></extra>",
         # legend sits over the empty South Pacific so the map can use the full width
         colorbar=dict(title=dict(text=SHORT[metric], font=dict(size=13)), thickness=12, len=0.45,
                       ticksuffix="%" if metric == "penetration" else "", x=0.02, xanchor="left",
@@ -81,7 +82,7 @@ def make_map(artist_cc, year, metric, selected):
     if selected:
         fig.add_trace(go.Choropleth(locations=[selected], z=[0], showscale=False, hoverinfo="skip",
                                     colorscale=[[0, "rgba(0,0,0,0)"], [1, "rgba(0,0,0,0)"]],
-                                    marker_line_color=t.ACCENT_DARK, marker_line_width=3))
+                                    marker_line_color=t.SELECT_RED, marker_line_width=2.5))
     fig.update_geos(showframe=False, showcoastlines=False, projection_type="equirectangular",
                     showcountries=True, countrycolor="white", landcolor=t.LAND, showocean=False,
                     lataxis_range=[-56, 80], bgcolor="rgba(0,0,0,0)",
@@ -107,13 +108,17 @@ def make_top5(artist_cc, year, metric, selected):
 
 def register_map_callbacks(app):
     @app.callback(Output("map", "figure"), Output("top5", "children"), Output("map-title", "children"),
-                  Output("top5-title", "children"),
+                  Output("top5-title", "children"), Output("map-sub", "children"),
                   Input("artist-cc", "value"), Input("year", "value"), Input("map-metric", "value"),
                   Input("selected-cc", "data"))
     def update_map(artist_cc, year, metric, selected):
         title = ["Global distribution of music from ", t.hl(dl.name(artist_cc)), " in ", t.hl(dl.year_phrase(year))]
+        # the definition comes first, before the metric buttons and their formulas
+        sub = [html.B("Qualified listener", className="term"), f": a listener who streamed music from "
+               f"{dl.name(artist_cc)} at least {dl.QUALIFIED_MIN_STREAMS} times in {dl.year_phrase(year)}. "
+               "Select a market to explore its genres and streaming trend."]
         return (make_map(artist_cc, year, metric, selected), make_top5(artist_cc, year, metric, selected), title,
-                TOP5_TITLE[metric])
+                TOP5_TITLE[metric], sub)
 
     @app.callback(Output("selected-cc", "data"), Output("map", "clickData"),
                   Input("map", "clickData"), Input({"type": "top5-card", "index": ALL}, "n_clicks"),

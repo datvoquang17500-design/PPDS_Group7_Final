@@ -109,3 +109,20 @@ body { margin: 0; background: #F4F6F5; }
   .metric-toggle label { margin-left: 0; margin-right: 12px; }
   .foot-def { margin-left: 0; }
 }
+.chart-sub .term { color: #45524B; font-weight: 600; }
+.chart-sub { display: block; }
+.chart-sub .info { display: inline-flex; }
+
+/* Map metric radio: draw our own dot. The real input ignores the mouse, so a click on the dot
+   lands on the label, exactly like a click on the text (the native dot did not react in some browsers). */
+.metric-toggle .dash-options-list-option { display: inline-flex; align-items: center; gap: 6px; }
+.metric-toggle .dash-options-list-option-wrapper { position: relative; display: inline-flex; width: 16px; height: 16px; }
+.metric-toggle input[type=radio] { position: absolute; inset: 0; margin: 0; opacity: 0; pointer-events: none; }
+.metric-toggle .dash-options-list-option-wrapper::before {
+  content: ""; width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid #8A968F; background: #fff;
+  box-sizing: border-box; margin: 1px; transition: border-color .15s ease; }
+.metric-toggle .dash-options-list-option:hover .dash-options-list-option-wrapper::before { border-color: #1E8449; }
+.metric-toggle .dash-options-list-option[aria-selected=true] .dash-options-list-option-wrapper::before {
+  border: 4.5px solid #1E8449; }
+.metric-toggle .dash-options-list-option, .metric-toggle .dash-options-list-option-text,
+.metric-toggle .dash-options-list-option[aria-selected=true] .dash-options-list-option-text { color: #17221C !important; }

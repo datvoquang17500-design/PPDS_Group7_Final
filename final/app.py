@@ -108,7 +108,7 @@ def insight_children(artist_cc, year, listener_cc, genre):
     month_name, _ = f["peak_month"]
     # descriptive only: who streamed, how much (genre), and when it peaked
     text = ["In ", t.hl(year_text), ", ", t.hl(f"{f['qualified']:,}"), noun,
-            t.hl(f"{f['penetration']:.1f}%"), ") in ", t.hl(f["listener"]), " streamed music from ",
+            t.hl(f"{f['penetration']:.1f}%"), " of total active listeners) in ", t.hl(f["listener"]), " streamed music from ",
             t.hl(f["artist"]), ". "]
     if genre:
         text += [t.hl(f["genre"]), " accounted for ", t.hl(f"{f['genre_share']:.1f}%"), " of total streams. ",
@@ -117,7 +117,7 @@ def insight_children(artist_cc, year, listener_cc, genre):
     else:
         text += ["Monthly streaming peaked in ", t.hl(month_name),
                  ", while the highest daily activity occurred on ", t.hl(day_text), "."]
-    kpis = [("Active listeners", f"{f['total_listeners']:,}"),
+    kpis = [("Total active listeners", f"{f['total_listeners']:,}"),
             (f"{f['genre']} streams" if genre else "Total streams",
              f"{f['genre_streams']:,} of {f['total_streams']:,}" if genre else f"{f['total_streams']:,}")]
     return [html.Div([head, html.P(text, className="insight-text")], className="insight-main"),
