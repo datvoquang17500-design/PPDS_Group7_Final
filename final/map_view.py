@@ -12,10 +12,11 @@ from dash import ALL, Input, Output, State, ctx, dcc, html, no_update
 import data_logic as dl
 import theme as t
 
+# order: total active listeners -> qualified listeners -> their ratio
 METRICS = {
-    "penetration": "Qualified Listener Proportion (%)",
-    "qualified": "Total Qualified Listeners",
     "total_listeners": "Total Active Listeners",
+    "qualified": "Total Qualified Listeners",
+    "penetration": "Qualified Listener Proportion (%)",
 }
 SHORT = {"penetration": "Proportion", "qualified": "Qualified listeners", "total_listeners": "Active listeners"}
 TOP5_TITLE = {"penetration": "Top 5 Markets by Qualified Listener Proportion",
@@ -42,7 +43,7 @@ def map_section():
             html.Div([html.Div(id="map-title", className="chart-title"),
                       html.Div(id="map-sub", className="chart-sub")]),
             dcc.RadioItems(id="map-metric", value=DEFAULT_METRIC, inline=True, className="metric-toggle",
-                           options=[{"label": html.Span([v, t.info(DEFINITIONS[k], "right" if k == "total_listeners" else "center")]),
+                           options=[{"label": html.Span([v, t.info(DEFINITIONS[k], "right" if k == "penetration" else "center")]),
                                      "value": k} for k, v in METRICS.items()]),
         ]),
         html.Div(id="top5-title", className="section-label"),

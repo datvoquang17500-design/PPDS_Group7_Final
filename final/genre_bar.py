@@ -20,7 +20,8 @@ def genre_section():
     return html.Div(className="card", children=[
         html.Div(id="genre-title", className="chart-title"),
         html.Div(className="sub-row", children=[
-            html.Div(["Share of total streams by genre. Select a genre to explore its streaming trend.",
+            html.Div([html.Span(id="genre-sub", children="Share of total streams by genre."),
+                      " Select a genre to explore its streaming trend.",
                       t.info("Genre Share = streams of the genre / total streams across all genres in the "
                              "selected market and reporting year. It is a share of streaming volume, not of "
                              "listeners.")], className="chart-sub"),
@@ -49,9 +50,7 @@ def make_genre_figure(artist_cc, year, listener_cc, selected_genre):
                       xaxis=dict(range=[0, min(100, g.share.max() * 1.18 + 2)], ticksuffix="%",
                                  gridcolor=t.GRID, zeroline=False, fixedrange=True),
                       yaxis=dict(fixedrange=True, ticksuffix="  "),
-                      annotations=[dict(text=f"{total:,} streams in total", x=1, y=0, xref="paper", yref="paper",
-                                        xanchor="right", yanchor="bottom", showarrow=False,
-                                        font=dict(size=12, color=t.MUTED))])
+)
     return fig
 
 
@@ -70,14 +69,16 @@ def register_genre_callbacks(app):
         return None, None
 
     @app.callback(Output("genre-chart", "figure"), Output("genre-title", "children"),
-                  Output("genre-clear", "style"), Output("genre-clear", "children"),
+                  Output("genre-clear", "style"), Output("genre-clear", "children"), Output("genre-sub", "children"),
                   Input("artist-cc", "value"), Input("year", "value"),
                   Input("selected-cc", "data"), Input("selected-genre", "data"))
     def update_genre(artist_cc, year, listener_cc, genre):
         if not listener_cc:
-            return t.empty_figure("Select a country on the map.", HEIGHT), "", {"display": "none"}, ""
+            return t.empty_figure("Select a country on the map.", HEIGHT), "", {"display": "none"}, "", ""
         title = ["Genre distribution of music from ", t.hl(dl.name(artist_cc)), " in ",
                  t.hl(dl.name(listener_cc)), " in ", t.hl(dl.year_phrase(year))]
         clear_style = {"display": "inline-block"} if genre else {"display": "none"}
         clear_text = f"✕ Clear genre ({dl.genre_label(genre)})" if genre else ""
-        return make_genre_figure(artist_cc, year, listener_cc, genre), title, clear_style, clear_text
+        total = len(dl.scope(artist_cc, year, listener_cc))
+        sub = ["Share of ", html.B(f"{total:,}", className="term"), " total streams by genre."]
+        return make_genre_figure(artist_cc, year, listener_cc, genre), title, clear_style, clear_text, sub
