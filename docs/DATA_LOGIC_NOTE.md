@@ -23,8 +23,8 @@ and is never shown as a full year.
   in the selected year (active listeners). It does not depend on the artist country.
 - **Qualified Listener Proportion (%)** = Qualified Listeners ÷ Total Active Listeners × 100, both for the same
   country and the same year.
-- The artist's **home market** is not ranked (grey). Countries with fewer than 30 active listeners would be
-  shown as "too few listeners" (none in the current data). A country with qualified listeners = 0 is a real
+- The artist's **home market** is not ranked (grey). There is no minimum-listener threshold: every listener
+  country in the data has well over 30 active listeners each year, so a threshold would never apply. A country with qualified listeners = 0 is a real
   0 %, shown in the lightest green, not hidden.
 
 ## 3. Genre Share (genre bar, insight)

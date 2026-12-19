@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-19 · Small refinements after final testing
+- Key Insight now shows the number of streams for the peak month and the peak day, e.g. "peaked in July (185 streams) ... on 6 June 2025 (15 streams)".
+- Default map metric is now Total Active Listeners, the first option (order stays Total Active Listeners, Total Qualified Listeners, Qualified Listener Proportion).
+- Removed the 30-listener minimum (MIN_LISTENERS). Every listener country has at least 50 active listeners in every year, so it never changed the map or Top 5. Only the artist's home market stays unranked.
+
 ## 2026-12-18 · Changes after user testing
 - "Penetration" renamed to **Qualified Listener Proportion** everywhere (map metric, legend, hover, Top 5 label, Key Insight now says "% of total active listeners"). Calculation unchanged.
 - The meaning of a qualified listener is now shown under the map title, with the selected artist country and year, before the metric buttons and their formulas.

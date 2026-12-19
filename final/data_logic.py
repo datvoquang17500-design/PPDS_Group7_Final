@@ -17,7 +17,6 @@ import pandas as pd
 DB = Path(__file__).resolve().parent.parent / "data" / "spotify_dashboard.db"
 
 QUALIFIED_MIN_STREAMS = 8      # a Qualified Listener streams >= 8 songs of the artist country in the year
-MIN_LISTENERS = 30             # listener countries with fewer active listeners are not ranked
 COVERED = ["KOR", "JPN", "TWN", "VNM", "USA", "GBR"]   # artist countries the company manages
 DEFAULT_ARTIST = "KOR"
 DEFAULT_YEAR = 2025
@@ -99,7 +98,7 @@ def market_table(artist_cc, year):
     total_listeners : unique listeners active in the year (any music)
     qualified       : unique listeners with >= 8 streams of artist_cc music in the year
     penetration     : Qualified Listener Proportion = qualified / total_listeners * 100
-    status          : 'ok' | 'home market' | 'too few listeners'
+    status          : 'ok' | 'home market' (the artist's own country is not ranked)
     """
     year = int(year)
     act = _ACTIVE[_ACTIVE.year == year][["listener_cc", "total_listeners"]]
@@ -112,7 +111,6 @@ def market_table(artist_cc, year):
     df = df.rename(columns={"listener_cc": "country_code"})
     df["country_name"] = df.country_code.map(name)
     df["status"] = "ok"
-    df.loc[df.total_listeners < MIN_LISTENERS, "status"] = "too few listeners"
     df.loc[df.country_code == artist_cc, "status"] = "home market"
     return df.sort_values("country_name").reset_index(drop=True)
 

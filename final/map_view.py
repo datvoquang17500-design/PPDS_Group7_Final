@@ -12,7 +12,7 @@ from dash import ALL, Input, Output, State, ctx, dcc, html, no_update
 import data_logic as dl
 import theme as t
 
-# order: total active listeners -> qualified listeners -> their ratio
+# order: total active listeners (default) -> qualified listeners -> their ratio
 METRICS = {
     "total_listeners": "Total Active Listeners",
     "qualified": "Total Qualified Listeners",
@@ -30,7 +30,7 @@ DEFINITIONS = {
     "total_listeners": "Unique listeners who streamed any music in the selected listener market "
                        "during the selected reporting year.",
 }
-DEFAULT_METRIC = "penetration"
+DEFAULT_METRIC = "total_listeners"
 
 
 def fmt(metric, v):

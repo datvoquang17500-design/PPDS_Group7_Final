@@ -105,17 +105,20 @@ def insight_children(artist_cc, year, listener_cc, genre):
     end = dl.period_end(year)
     year_text = f"{year} (year to date, until {end.day} {end:%B})" if dl.is_ytd(year) else str(year)
     noun = " qualified listener (" if f["qualified"] == 1 else " qualified listeners ("
-    month_name, _ = f["peak_month"]
+    month_name, month_streams = f["peak_month"]
+    day_streams = f["peak_day"][1]
+    month_text = f"{month_name} ({month_streams:,} streams)"
+    day_text = f"{day_text} ({day_streams:,} streams)"
     # descriptive only: who streamed, how much (genre), and when it peaked
     text = ["In ", t.hl(year_text), ", ", t.hl(f"{f['qualified']:,}"), noun,
             t.hl(f"{f['penetration']:.1f}%"), " of total active listeners) in ", t.hl(f["listener"]), " streamed music from ",
             t.hl(f["artist"]), ". "]
     if genre:
         text += [t.hl(f["genre"]), " accounted for ", t.hl(f"{f['genre_share']:.1f}%"), " of total streams. ",
-                 "Monthly ", t.hl(f["genre"]), " streaming peaked in ", t.hl(month_name),
+                 "Monthly ", t.hl(f["genre"]), " streaming peaked in ", t.hl(month_text),
                  ", while its highest daily activity occurred on ", t.hl(day_text), "."]
     else:
-        text += ["Monthly streaming peaked in ", t.hl(month_name),
+        text += ["Monthly streaming peaked in ", t.hl(month_text),
                  ", while the highest daily activity occurred on ", t.hl(day_text), "."]
     kpis = [("Total active listeners", f"{f['total_listeners']:,}"),
             (f"{f['genre']} streams" if genre else "Total streams",
