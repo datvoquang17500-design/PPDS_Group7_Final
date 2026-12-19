@@ -8,6 +8,7 @@
 - Map metric order: Total Active Listeners, then Total Qualified Listeners, then Qualified Listener Proportion (default stays Proportion).
 - Genre total streams moved from inside the chart to the subtitle under the title.
 - Key Insight says "% of total active listeners"; KPI label "Total active listeners".
+- Map metric buttons: clicking the dot now works the same as clicking the text (custom dot; the native one did not react in some browsers).
 
 ## 2026-12-16 · Microcopy and clarity refinement
 - Map: one-line hint under the title, dynamic "Top 5 Markets by …" label, metric renamed to Total Active Listeners, and an (i) tooltip with the definition beside each metric.
