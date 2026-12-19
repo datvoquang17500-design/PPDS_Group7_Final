@@ -21,7 +21,7 @@ body { margin: 0; background: #F4F6F5; }
 .grid { display: grid; gap: 16px; margin-top: 14px; }
 .grid.single { grid-template-columns: minmax(0, 1fr); max-width: 1280px; margin-left: auto; margin-right: auto;
                animation: fadeSingle .45s ease; }
-.grid.split { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); animation: fadeSplit .45s ease; }
+.grid.split { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); animation: fadeSplit .45s ease; }
 .grid.split .details { animation: slideIn .55s ease; }
 .insight { animation: slideUp .55s ease; }
 @keyframes fadeSingle { from { opacity: .25; } to { opacity: 1; } }

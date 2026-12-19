@@ -8,6 +8,8 @@
 - Qualified Listener Rate is N/A (own colour, not ranked) when a market has 0 artist-country listeners.
 - Top 5 follows the selected metric, same table as the map, ties by country name.
 - Key Insight: "114 of 150 active listeners in Vietnam (76.0%) streamed music from South Korea, and 68 of them (59.6%) were qualified listeners with at least 8 streams."
+- Key Insight chips: Market size, Artist-country listeners, Total qualified listeners.
+- Right-hand charts a little larger (genre 240 px, timeline 268 px; columns 1.5 : 1) so both sides end level; peak label near a chart edge opens inwards.
 - (i) tooltips use the agreed definitions; DATA_LOGIC_NOTE, README and the SQL check updated.
 
 ## 2026-12-19 · Small refinements after final testing

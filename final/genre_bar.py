@@ -13,7 +13,7 @@ from dash import Input, Output, State, ctx, html, dcc
 import data_logic as dl
 import theme as t
 
-HEIGHT = 205
+HEIGHT = 240
 
 
 def genre_section():

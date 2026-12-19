@@ -125,8 +125,7 @@ def insight_children(artist_cc, year, listener_cc, genre):
                  ", while the highest daily activity occurred on ", t.hl(day_text), "."]
     kpis = [("Market size", f"{f['total_listeners']:,}"),
             ("Artist-country listeners", f"{f['artist_listeners']:,}"),
-            (f"{f['genre']} streams" if genre else "Total streams",
-             f"{f['genre_streams']:,} of {f['total_streams']:,}" if genre else f"{f['total_streams']:,}")]
+            ("Total qualified listeners", f"{f['qualified']:,}")]
     return [html.Div([head, html.P(text, className="insight-text")], className="insight-main"),
             html.Div([html.Div([html.Div(k, className="kpi-label"), html.Div(v, className="kpi-value")],
                                className="kpi") for k, v in kpis], className="kpis")]
