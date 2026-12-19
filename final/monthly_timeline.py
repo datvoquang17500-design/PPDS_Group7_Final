@@ -16,7 +16,7 @@ from dash import Input, Output, State, ctx, dcc, html
 import data_logic as dl
 import theme as t
 
-HEIGHT = 230
+HEIGHT = 268
 
 
 def timeline_section():
@@ -58,6 +58,8 @@ def make_timeline_figure(artist_cc, year, listener_cc, genre, month):
     when = f"in {pk.period:%B}" if month is None else f"on {pk.period.day} {pk.period:%B}"
     fig.add_annotation(x=x[pk_i], y=n, text=f"Peak streaming {when}: {n:,} stream{'' if n == 1 else 's'}.",
                        showarrow=True, arrowhead=2, arrowcolor=t.PEAK, ax=0, ay=-22,
+                       # near an edge the label opens inwards, so it is never cut off
+                       xanchor="left" if pk_i < len(x) * 0.25 else "right" if pk_i > len(x) * 0.75 else "center",
                        font=dict(color="#9A5B00", size=12), bgcolor="white", borderpad=3)
     if month is None:
         tickvals = x

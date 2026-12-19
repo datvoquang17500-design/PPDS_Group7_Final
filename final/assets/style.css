@@ -21,7 +21,7 @@ body { margin: 0; background: #F4F6F5; }
 .grid { display: grid; gap: 16px; margin-top: 14px; }
 .grid.single { grid-template-columns: minmax(0, 1fr); max-width: 1280px; margin-left: auto; margin-right: auto;
                animation: fadeSingle .45s ease; }
-.grid.split { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); animation: fadeSplit .45s ease; }
+.grid.split { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); animation: fadeSplit .45s ease; }
 .grid.split .details { animation: slideIn .55s ease; }
 .insight { animation: slideUp .55s ease; }
 @keyframes fadeSingle { from { opacity: .25; } to { opacity: 1; } }
@@ -126,3 +126,15 @@ body { margin: 0; background: #F4F6F5; }
   border: 4.5px solid #1E8449; }
 .metric-toggle .dash-options-list-option, .metric-toggle .dash-options-list-option-text,
 .metric-toggle .dash-options-list-option[aria-selected=true] .dash-options-list-option-text { color: #17221C !important; }
+
+/* Map metric selector: two quiet groups, Market size | Artist-country performance */
+.metric-groups { display: flex; align-items: flex-start; flex-wrap: wrap; row-gap: 6px; }
+.metric-group { display: flex; flex-direction: column; gap: 3px; }
+.metric-group.artist { border-left: 1px solid #DDE3DF; margin-left: 14px; }
+.group-label { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+               color: #7A867F; margin-left: 14px; }
+@media (max-width: 1150px) {
+  .group-label { margin-left: 0; }
+  .metric-group.artist { border-left: none; margin-left: 0; }
+}
+.grid.split .metric-group.artist { border-left: none; margin-left: 0; }

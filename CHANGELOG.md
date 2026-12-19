@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-19 · Map metrics: market size vs artist-country performance
+- Four map metrics in two groups. **Market size**: Total Active Listener (Market Size), listeners of any music, the same for every artist country (default, also after Reset All). **Artist-country performance**: Artist-Country Reach Rate, Total Qualified Listener (Fan), Artist-Country Qualified Listener Rate.
+- Replaces "Qualified Listener Proportion" (Qualified ÷ all active listeners). That value still equals Reach Rate × Qualified Listener Rate (South Korea × Vietnam 2025: 76.0 % × 59.6 % = 45.3 %).
+- Legend title, number format and colour range follow the selected metric (counts: count scale; rates: fixed 0–100 %).
+- Tooltip shows the full funnel with counts behind each rate (150 / 114 / 68 for South Korea × Vietnam 2025).
+- Qualified Listener Rate is N/A (own colour, not ranked) when a market has 0 artist-country listeners.
+- Top 5 follows the selected metric, same table as the map, ties by country name.
+- Key Insight: "114 of 150 active listeners in Vietnam (76.0%) streamed music from South Korea, and 68 of them (59.6%) were qualified listeners with at least 8 streams."
+- Key Insight states the total streams; with a genre selected also that genre's streams and share (e.g. "There were 1,003 total streams, and Pop accounted for 841 of them (83.8%).").
+- Key Insight chips: Market size, Artist-country listeners, Total qualified listeners.
+- Right-hand charts a little larger (genre 240 px, timeline 268 px; columns 1.5 : 1) so both sides end level; peak label near a chart edge opens inwards.
+- (i) tooltips use the agreed definitions; DATA_LOGIC_NOTE, README and the SQL check updated.
+
 ## 2026-12-19 · Small refinements after final testing
 - Key Insight now shows the number of streams for the peak month and the peak day, e.g. "peaked in July (185 streams) ... on 6 June 2025 (15 streams)".
 - Default map metric is now Total Active Listeners, the first option (order stays Total Active Listeners, Total Qualified Listeners, Qualified Listener Proportion).

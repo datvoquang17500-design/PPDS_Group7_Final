@@ -5,7 +5,7 @@ Question: WHERE is our artist country's music popular -> WHAT genres -> WHEN -> 
 
 Shared state (one place, used by every view):
   artist-cc (dropdown), year (dropdown), selected-cc (store), selected-genre (store)
-Map only: map-metric (radio). Timeline only: timeline-month (store, None = monthly view).
+Map only: map-metric (store, set by the two metric radio groups). Timeline only: timeline-month (store, None = monthly view).
 Clear All resets everything to the opening state.
 
 Run:    python final/app.py      then open http://127.0.0.1:8050
@@ -16,7 +16,7 @@ from dash import Dash, Input, Output, dcc, html
 import data_logic as dl
 import theme as t
 from genre_bar import genre_section, register_genre_callbacks
-from map_view import DEFAULT_METRIC, map_section, register_map_callbacks
+from map_view import map_section, register_map_callbacks
 from monthly_timeline import register_timeline_callbacks, timeline_section
 
 app = Dash(__name__)
@@ -68,11 +68,11 @@ register_genre_callbacks(app)
 register_timeline_callbacks(app)
 
 
-@app.callback(Output("artist-cc", "value"), Output("year", "value"), Output("map-metric", "value"),
+@app.callback(Output("artist-cc", "value"), Output("year", "value"),
               Input("reset-all", "n_clicks"), prevent_initial_call=True)
 def reset_all(_):
     """Clear All: filters and map metric back to defaults (the stores clear themselves on this click)."""
-    return dl.DEFAULT_ARTIST, dl.DEFAULT_YEAR, DEFAULT_METRIC
+    return dl.DEFAULT_ARTIST, dl.DEFAULT_YEAR   # the map metric is reset in map_view.pick_metric
 
 
 @app.callback(Output("main-grid", "className"), Output("details", "style"), Output("insight", "style"),
@@ -104,25 +104,30 @@ def insight_children(artist_cc, year, listener_cc, genre):
     day_text = f"{day.day} {day:%B %Y}"
     end = dl.period_end(year)
     year_text = f"{year} (year to date, until {end.day} {end:%B})" if dl.is_ytd(year) else str(year)
-    noun = " qualified listener (" if f["qualified"] == 1 else " qualified listeners ("
+    qr = f["qualified_rate"]
     month_name, month_streams = f["peak_month"]
     day_streams = f["peak_day"][1]
     month_text = f"{month_name} ({month_streams:,} streams)"
     day_text = f"{day_text} ({day_streams:,} streams)"
     # descriptive only: who streamed, how much (genre), and when it peaked
-    text = ["In ", t.hl(year_text), ", ", t.hl(f"{f['qualified']:,}"), noun,
-            t.hl(f"{f['penetration']:.1f}%"), " of total active listeners) in ", t.hl(f["listener"]), " streamed music from ",
-            t.hl(f["artist"]), ". "]
+    text = ["In ", t.hl(year_text), ", ", t.hl(f"{f['artist_listeners']:,}"), " of ",
+            t.hl(f"{f['total_listeners']:,}"), " active listeners in ", t.hl(f["listener"]), " (",
+            t.hl(f"{f['reach_rate']:.1f}%"), ") streamed music from ", t.hl(f["artist"]), ", and ",
+            t.hl(f"{f['qualified']:,}"), " of them (", t.hl("N/A" if qr is None else f"{qr:.1f}%"),
+            (") was a qualified listener" if f["qualified"] == 1 else ") were qualified listeners"),
+            f" with at least {dl.QUALIFIED_MIN_STREAMS} streams. "]
     if genre:
-        text += [t.hl(f["genre"]), " accounted for ", t.hl(f"{f['genre_share']:.1f}%"), " of total streams. ",
+        text += ["There were ", t.hl(f"{f['total_streams']:,}"), " total streams, and ", t.hl(f["genre"]),
+                 " accounted for ", t.hl(f"{f['genre_streams']:,}"), " of them (", t.hl(f"{f['genre_share']:.1f}%"), "). ",
                  "Monthly ", t.hl(f["genre"]), " streaming peaked in ", t.hl(month_text),
                  ", while its highest daily activity occurred on ", t.hl(day_text), "."]
     else:
-        text += ["Monthly streaming peaked in ", t.hl(month_text),
+        text += ["There were ", t.hl(f"{f['total_streams']:,}"), " total streams. ",
+                 "Monthly streaming peaked in ", t.hl(month_text),
                  ", while the highest daily activity occurred on ", t.hl(day_text), "."]
-    kpis = [("Total active listeners", f"{f['total_listeners']:,}"),
-            (f"{f['genre']} streams" if genre else "Total streams",
-             f"{f['genre_streams']:,} of {f['total_streams']:,}" if genre else f"{f['total_streams']:,}")]
+    kpis = [("Market size", f"{f['total_listeners']:,}"),
+            ("Artist-country listeners", f"{f['artist_listeners']:,}"),
+            ("Total qualified listeners", f"{f['qualified']:,}")]
     return [html.Div([head, html.P(text, className="insight-text")], className="insight-main"),
             html.Div([html.Div([html.Div(k, className="kpi-label"), html.Div(v, className="kpi-value")],
                                className="kpi") for k, v in kpis], className="kpis")]
