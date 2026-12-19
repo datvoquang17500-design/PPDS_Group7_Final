@@ -23,12 +23,12 @@ TOP5_TITLE = {"penetration": "Top 5 Markets by Qualified Listener Proportion",
               "qualified": "Top 5 Markets by Qualified Listeners",
               "total_listeners": "Top 5 Markets by Total Active Listeners"}
 DEFINITIONS = {
-    "penetration": "Share of active listeners who are qualified listeners: "
-                   "Qualified Listeners / Total Active Listeners × 100%.",
+    "penetration": "Share of active listeners (who streamed the selected artist country's music at least once) "
+                   "who became qualified listeners: Qualified Listeners / Total Active Listeners × 100%.",
     "qualified": f"A unique listener who streamed music from the selected artist country at least "
                  f"{dl.QUALIFIED_MIN_STREAMS} times within the selected reporting year.",
-    "total_listeners": "Unique listeners who streamed any music in the selected listener market "
-                       "during the selected reporting year.",
+    "total_listeners": "Unique listeners in the market who streamed music from the selected artist country "
+                       "at least once during the selected reporting year.",
 }
 DEFAULT_METRIC = "total_listeners"
 
@@ -114,8 +114,10 @@ def register_map_callbacks(app):
     def update_map(artist_cc, year, metric, selected):
         title = ["Global distribution of music from ", t.hl(dl.name(artist_cc)), " in ", t.hl(dl.year_phrase(year))]
         # the definition comes first, before the metric buttons and their formulas
-        sub = [html.B("Qualified listener", className="term"), f": a listener who streamed music from "
-               f"{dl.name(artist_cc)} at least {dl.QUALIFIED_MIN_STREAMS} times in {dl.year_phrase(year)}. "
+        src = f"music from {dl.name(artist_cc)}"
+        sub = [html.B("Active listener", className="term"), f": streamed {src} at least once in {dl.year_phrase(year)}. ",
+               html.B("Qualified listener", className="term"), f": streamed {src} at least "
+               f"{dl.QUALIFIED_MIN_STREAMS} times in {dl.year_phrase(year)}. "
                "Select a market to explore its genres and streaming trend."]
         return (make_map(artist_cc, year, metric, selected), make_top5(artist_cc, year, metric, selected), title,
                 TOP5_TITLE[metric], sub)

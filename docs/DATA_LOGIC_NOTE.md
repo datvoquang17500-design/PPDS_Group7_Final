@@ -19,12 +19,18 @@ and is never shown as a full year.
 - **Total Qualified Listeners** = number of unique qualified listeners in the listener country.
 
 ## 2. Total Active Listeners and Proportion
-- **Total Active Listeners** = unique listeners in the listener country with **at least one stream of any music**
-  in the selected year (active listeners). It does not depend on the artist country.
-- **Qualified Listener Proportion (%)** = Qualified Listeners ÷ Total Active Listeners × 100, both for the same
-  country and the same year.
-- The artist's **home market** is not ranked (grey). There is no minimum-listener threshold: every listener
-  country in the data has well over 30 active listeners each year, so a threshold would never apply. A country with qualified listeners = 0 is a real
+- **Total Active Listeners** = unique listeners in the listener country with **at least one stream of music from
+  the selected artist country** in the selected year. It changes with the artist country (changed 19 Dec 2026;
+  before it counted listeners of any music).
+- **Qualified Listener Proportion (%)** = Qualified Listeners ÷ Total Active Listeners × 100, same artist country,
+  listener country and year. It reads as: of the people who tried this country's music, how many listened
+  regularly (8+ streams).
+- Every qualified listener is also an active listener, so the proportion is never above 100 %. A country with 0
+  active listeners shows 0 %.
+- Small markets can give a high % from few people (e.g. Singapore × South Korea 2025: 13 / 27 = 48.1 %); the hover
+  shows both counts.
+- The artist's **home market** is not ranked (grey). There is no minimum-listener threshold: small markets are
+  kept and read together with their counts. A country with qualified listeners = 0 is a real
   0 %, shown in the lightest green, not hidden.
 
 ## 3. Genre Share (genre bar, insight)
@@ -64,7 +70,7 @@ and is never shown as a full year.
 
 | Item | Value |
 |---|---|
-| Qualified listeners / active listeners | 68 / 150 = **45.3 %** |
+| Qualified listeners / active listeners | 68 / 114 = **59.6 %** |
 | Total streams | 1,003 |
 | Pop | 841 streams = **83.8 %** |
 | Peak month | July · 185 streams (81 unique listeners) |

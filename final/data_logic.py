@@ -51,9 +51,8 @@ GENRES = sorted(EVENTS.genre.unique())
 # streams per listener x artist country x year -> used for Qualified Listeners
 _PER_LISTENER = (EVENTS.groupby(["year", "listener_cc", "listener_id", "artist_cc"], observed=True)
                  .size().rename("streams").reset_index())
-# active listeners = unique listeners with >= 1 stream of ANY music in that year
-_ACTIVE = (EVENTS.groupby(["year", "listener_cc"]).listener_id.nunique()
-           .rename("total_listeners").reset_index())
+# every listener country that has listeners in a year (so countries with 0 active listeners still show)
+_MARKETS = EVENTS[["year", "listener_cc"]].drop_duplicates()
 # events split by (artist country, listener country) so chart queries stay fast
 _BY_PAIR = {k: g for k, g in EVENTS.groupby(["artist_cc", "listener_cc"])}
 
@@ -95,19 +94,22 @@ def ytd_note(year):
 def market_table(artist_cc, year):
     """One row per listener country for one artist country and one year.
 
-    total_listeners : unique listeners active in the year (any music)
+    total_listeners : Total Active Listeners = unique listeners with >= 1 stream of artist_cc music in the year
     qualified       : unique listeners with >= 8 streams of artist_cc music in the year
     penetration     : Qualified Listener Proportion = qualified / total_listeners * 100
     status          : 'ok' | 'home market' (the artist's own country is not ranked)
     """
     year = int(year)
-    act = _ACTIVE[_ACTIVE.year == year][["listener_cc", "total_listeners"]]
+    markets = _MARKETS[_MARKETS.year == year][["listener_cc"]]
     pl = _PER_LISTENER[(_PER_LISTENER.year == year) & (_PER_LISTENER.artist_cc == artist_cc)]
+    act = pl.groupby("listener_cc").size().rename("total_listeners").reset_index()
     q = (pl[pl.streams >= QUALIFIED_MIN_STREAMS].groupby("listener_cc").size()
          .rename("qualified").reset_index())
-    df = act.merge(q, on="listener_cc", how="left").fillna({"qualified": 0})
+    df = (markets.merge(act, on="listener_cc", how="left").merge(q, on="listener_cc", how="left")
+          .fillna({"total_listeners": 0, "qualified": 0}))
+    df["total_listeners"] = df.total_listeners.astype(int)
     df["qualified"] = df.qualified.astype(int)
-    df["penetration"] = (df.qualified / df.total_listeners * 100).round(1)
+    df["penetration"] = (df.qualified / df.total_listeners.where(df.total_listeners > 0) * 100).fillna(0).round(1)
     df = df.rename(columns={"listener_cc": "country_code"})
     df["country_name"] = df.country_code.map(name)
     df["status"] = "ok"

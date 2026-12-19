@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-19 · Active listeners now depend on the artist country
+- **Total Active Listeners** = listeners in the market who streamed music from the selected artist country at least once in the selected year (before: listeners of any music, the same for every artist country).
+- **Qualified Listener Proportion** = Qualified ÷ this new Active count. South Korea × Vietnam 2025: 68 / 114 = 59.6 % (before 68 / 150 = 45.3 %). Qualified listeners are unchanged.
+- Definitions updated in the line under the map title, the (i) tooltips, DATA_LOGIC_NOTE and the SQL check.
+
 ## 2026-12-19 · Small refinements after final testing
 - Key Insight now shows the number of streams for the peak month and the peak day, e.g. "peaked in July (185 streams) ... on 6 June 2025 (15 streams)".
 - Default map metric is now Total Active Listeners, the first option (order stays Total Active Listeners, Total Qualified Listeners, Qualified Listener Proportion).
