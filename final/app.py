@@ -117,11 +117,13 @@ def insight_children(artist_cc, year, listener_cc, genre):
             (") was a qualified listener" if f["qualified"] == 1 else ") were qualified listeners"),
             f" with at least {dl.QUALIFIED_MIN_STREAMS} streams. "]
     if genre:
-        text += [t.hl(f["genre"]), " accounted for ", t.hl(f"{f['genre_share']:.1f}%"), " of total streams. ",
+        text += ["There were ", t.hl(f"{f['total_streams']:,}"), " total streams, and ", t.hl(f["genre"]),
+                 " accounted for ", t.hl(f"{f['genre_streams']:,}"), " of them (", t.hl(f"{f['genre_share']:.1f}%"), "). ",
                  "Monthly ", t.hl(f["genre"]), " streaming peaked in ", t.hl(month_text),
                  ", while its highest daily activity occurred on ", t.hl(day_text), "."]
     else:
-        text += ["Monthly streaming peaked in ", t.hl(month_text),
+        text += ["There were ", t.hl(f"{f['total_streams']:,}"), " total streams. ",
+                 "Monthly streaming peaked in ", t.hl(month_text),
                  ", while the highest daily activity occurred on ", t.hl(day_text), "."]
     kpis = [("Market size", f"{f['total_listeners']:,}"),
             ("Artist-country listeners", f"{f['artist_listeners']:,}"),
