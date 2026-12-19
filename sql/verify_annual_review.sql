@@ -1,7 +1,7 @@
 -- Independent check of the dashboard numbers: South Korea music in Vietnam, 2025
--- Expected (dashboard): qualified 68 / active 114 = 59.6 %, 1,003 streams, Pop 841 (83.8 %), peak month Jul (185), peak day 2025-06-06 (15)
+-- Expected (dashboard): market size 150, artist-country listeners 114 (reach 76.0 %), qualified 68 (rate 59.6 %), 1,003 streams, Pop 841 (83.8 %), peak month Jul (185), peak day 2025-06-06 (15)
 
--- 1) Annual Qualified Listeners (>= 8 KOR streams inside 2025) and active listeners (>= 1 KOR stream) in VNM 2025
+-- 1) Market size (any music), artist-country listeners (>= 1 KOR stream) and qualified listeners (>= 8 KOR streams), VNM 2025
 SELECT
   (SELECT COUNT(*) FROM (
      SELECT s.listener_id FROM Streaming s
@@ -11,7 +11,9 @@ SELECT
      GROUP BY s.listener_id HAVING COUNT(*) >= 8)) AS qualified,
   (SELECT COUNT(DISTINCT s.listener_id) FROM Streaming s JOIN Listener l ON s.listener_id = l.listener_id
      JOIN Song so ON s.song_id = so.song_id JOIN Artist a ON so.artist_id = a.artist_id
-     WHERE l.country_code = 'VNM' AND a.country_code = 'KOR' AND substr(s.stream_start,1,4) = '2025') AS active_listeners;
+     WHERE l.country_code = 'VNM' AND a.country_code = 'KOR' AND substr(s.stream_start,1,4) = '2025') AS artist_country_listeners,
+  (SELECT COUNT(DISTINCT s.listener_id) FROM Streaming s JOIN Listener l ON s.listener_id = l.listener_id
+     WHERE l.country_code = 'VNM' AND substr(s.stream_start,1,4) = '2025') AS market_size;
 
 -- 2) Genre share (share of STREAMS)
 SELECT so.genre, COUNT(*) AS streams,

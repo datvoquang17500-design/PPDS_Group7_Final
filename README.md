@@ -53,4 +53,4 @@ Rebuild the database: `python scripts/generate_data.py universal_top_spotify_son
 - **Stream times:** the listener's local time.
 
 ### Check values
-`sql/verify_annual_review.sql` (South Korea music · Vietnam · 2025): qualified 68 / active 114 = 59.6 % (proportion), 1,003 streams, Pop 841 (83.8 %), peak month July (185 streams), peak day 6 Jun 2025 (15 streams).
+`sql/verify_annual_review.sql` (South Korea music · Vietnam · 2025): market size 150, artist-country listeners 114 (reach rate 76.0 %), qualified 68 (qualified listener rate 59.6 %), 1,003 streams, Pop 841 (83.8 %), peak month July (185 streams), peak day 6 Jun 2025 (15 streams).

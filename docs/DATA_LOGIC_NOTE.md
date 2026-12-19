@@ -18,20 +18,30 @@ and is never shown as a full year.
   up across years.
 - **Total Qualified Listeners** = number of unique qualified listeners in the listener country.
 
-## 2. Total Active Listeners and Proportion
-- **Total Active Listeners** = unique listeners in the listener country with **at least one stream of music from
-  the selected artist country** in the selected year. It changes with the artist country (changed 19 Dec 2026;
-  before it counted listeners of any music).
-- **Qualified Listener Proportion (%)** = Qualified Listeners ÷ Total Active Listeners × 100, same artist country,
-  listener country and year. It reads as: of the people who tried this country's music, how many listened
-  regularly (8+ streams).
-- Every qualified listener is also an active listener, so the proportion is never above 100 %. A country with 0
-  active listeners shows 0 %.
-- Small markets can give a high % from few people (e.g. Singapore × South Korea 2025: 13 / 27 = 48.1 %); the hover
-  shows both counts.
-- The artist's **home market** is not ranked (grey). There is no minimum-listener threshold: small markets are
-  kept and read together with their counts. A country with qualified listeners = 0 is a real
-  0 %, shown in the lightest green, not hidden.
+## 2. Map metrics: market size and artist-country performance
+Four map metrics, all inside the selected year, one row per listener country (`market_table`):
+
+| Group | Metric | Formula |
+|---|---|---|
+| Market size | **Total Active Listener (Market Size)** | unique listeners with ≥ 1 stream of **any** music in the listener country |
+| Artist-country performance | **Artist-Country Reach Rate (%)** | Artist-Country Listeners ÷ Total Active Listeners × 100 |
+| Artist-country performance | **Total Qualified Listener (Fan)** | unique listeners with ≥ 8 streams of music from the artist country |
+| Artist-country performance | **Artist-Country Qualified Listener Rate (%)** | Total Qualified Listeners ÷ Artist-Country Listeners × 100 |
+
+- **Artist-Country Listeners** = unique listeners with ≥ 1 stream of music from the selected artist country.
+  It is shown in the tooltip and is the link between the two rates.
+- Funnel: Total Active Listeners ≥ Artist-Country Listeners ≥ Total Qualified Listeners (checked for every
+  artist country × year × listener country: 540 rows, no violation).
+- **Market Size does not depend on the artist country**: changing Artist Country never changes it.
+- Rates are rounded to 1 decimal. If Artist-Country Listeners = 0, the Qualified Listener Rate is **N/A**
+  (no division by zero), drawn in a separate colour and never ranked. Reach Rate is then a valid 0 %.
+  No such case exists in the current data, but the rule is implemented and tested.
+- The two rates are not called conversion or retention: the data does not follow a listener's journey over time.
+- Small markets can give a high % from few people (e.g. Singapore × South Korea 2025: 13 / 27 = 48.1 %),
+  so the tooltip always shows the counts behind every rate.
+- The artist's **home market** is not ranked (grey) for any metric. There is no minimum-listener threshold.
+- Map, tooltip and Top 5 read the same table. Top 5 sorts the selected metric high to low, ties by country
+  name, and leaves out N/A values.
 
 ## 3. Genre Share (genre bar, insight)
 - **Genre Share (%)** = streams of that genre ÷ all streams in the scope × 100.
@@ -70,7 +80,8 @@ and is never shown as a full year.
 
 | Item | Value |
 |---|---|
-| Qualified listeners / active listeners | 68 / 114 = **59.6 %** |
+| Market size / artist-country listeners / qualified | 150 / 114 / 68 |
+| Reach rate · qualified listener rate | 114 / 150 = **76.0 %** · 68 / 114 = **59.6 %** |
 | Total streams | 1,003 |
 | Pop | 841 streams = **83.8 %** |
 | Peak month | July · 185 streams (81 unique listeners) |

@@ -51,8 +51,9 @@ GENRES = sorted(EVENTS.genre.unique())
 # streams per listener x artist country x year -> used for Qualified Listeners
 _PER_LISTENER = (EVENTS.groupby(["year", "listener_cc", "listener_id", "artist_cc"], observed=True)
                  .size().rename("streams").reset_index())
-# every listener country that has listeners in a year (so countries with 0 active listeners still show)
-_MARKETS = EVENTS[["year", "listener_cc"]].drop_duplicates()
+# Market Size: unique listeners with >= 1 stream of ANY music in that year (independent of artist country)
+_ACTIVE = (EVENTS.groupby(["year", "listener_cc"]).listener_id.nunique()
+           .rename("total_listeners").reset_index())
 # events split by (artist country, listener country) so chart queries stay fast
 _BY_PAIR = {k: g for k, g in EVENTS.groupby(["artist_cc", "listener_cc"])}
 
@@ -92,24 +93,29 @@ def ytd_note(year):
 # ---------------------------------------------------------------- WHERE (map, Top 5, insight)
 @lru_cache(maxsize=64)
 def market_table(artist_cc, year):
-    """One row per listener country for one artist country and one year.
+    """One row per listener country for one artist country and one year (all counts inside that year only).
 
-    total_listeners : Total Active Listeners = unique listeners with >= 1 stream of artist_cc music in the year
-    qualified       : unique listeners with >= 8 streams of artist_cc music in the year
-    penetration     : Qualified Listener Proportion = qualified / total_listeners * 100
-    status          : 'ok' | 'home market' (the artist's own country is not ranked)
+    total_listeners  : Total Active Listener (Market Size) = unique listeners with >= 1 stream of ANY music
+                       in the listener country. Does not depend on artist_cc.
+    artist_listeners : Artist-Country Listeners = unique listeners with >= 1 stream of artist_cc music
+    reach_rate       : Artist-Country Reach Rate = artist_listeners / total_listeners * 100
+    qualified        : Total Qualified Listener (Fan) = unique listeners with >= 8 streams of artist_cc music
+    qualified_rate   : Artist-Country Qualified Listener Rate = qualified / artist_listeners * 100
+                       (NaN = N/A when artist_listeners is 0; never shown as 0 %)
+    status           : 'ok' | 'home market' (the artist's own country is not ranked)
     """
     year = int(year)
-    markets = _MARKETS[_MARKETS.year == year][["listener_cc"]]
+    act = _ACTIVE[_ACTIVE.year == year][["listener_cc", "total_listeners"]]
     pl = _PER_LISTENER[(_PER_LISTENER.year == year) & (_PER_LISTENER.artist_cc == artist_cc)]
-    act = pl.groupby("listener_cc").size().rename("total_listeners").reset_index()
+    reach = pl.groupby("listener_cc").size().rename("artist_listeners").reset_index()
     q = (pl[pl.streams >= QUALIFIED_MIN_STREAMS].groupby("listener_cc").size()
          .rename("qualified").reset_index())
-    df = (markets.merge(act, on="listener_cc", how="left").merge(q, on="listener_cc", how="left")
-          .fillna({"total_listeners": 0, "qualified": 0}))
-    df["total_listeners"] = df.total_listeners.astype(int)
+    df = (act.merge(reach, on="listener_cc", how="left").merge(q, on="listener_cc", how="left")
+          .fillna({"artist_listeners": 0, "qualified": 0}))
+    df["artist_listeners"] = df.artist_listeners.astype(int)
     df["qualified"] = df.qualified.astype(int)
-    df["penetration"] = (df.qualified / df.total_listeners.where(df.total_listeners > 0) * 100).fillna(0).round(1)
+    df["reach_rate"] = (df.artist_listeners / df.total_listeners * 100).round(1)       # total_listeners >= 1
+    df["qualified_rate"] = (df.qualified / df.artist_listeners.where(df.artist_listeners > 0) * 100).round(1)
     df = df.rename(columns={"listener_cc": "country_code"})
     df["country_name"] = df.country_code.map(name)
     df["status"] = "ok"
@@ -206,7 +212,9 @@ def insight_facts(artist_cc, year, listener_cc, genre=None):
     facts = {
         "year": year_label(year), "listener": name(listener_cc), "artist": name(artist_cc),
         "qualified": int(row.qualified), "total_listeners": int(row.total_listeners),
-        "penetration": float(row.penetration), "total_streams": total_streams,
+        "artist_listeners": int(row.artist_listeners), "reach_rate": float(row.reach_rate),
+        "qualified_rate": None if row.qualified_rate != row.qualified_rate else float(row.qualified_rate),
+        "total_streams": total_streams,
     }
     monthly = timeline_series(artist_cc, year, listener_cc, genre)
     pm = peak(monthly)
