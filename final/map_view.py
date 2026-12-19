@@ -12,11 +12,11 @@ from dash import ALL, Input, Output, State, ctx, dcc, html, no_update
 import data_logic as dl
 import theme as t
 
-# order: the default metric first, then total active listeners -> qualified listeners
+# order: total active listeners (default) -> qualified listeners -> their ratio
 METRICS = {
-    "penetration": "Qualified Listener Proportion (%)",
     "total_listeners": "Total Active Listeners",
     "qualified": "Total Qualified Listeners",
+    "penetration": "Qualified Listener Proportion (%)",
 }
 SHORT = {"penetration": "Proportion", "qualified": "Qualified listeners", "total_listeners": "Active listeners"}
 TOP5_TITLE = {"penetration": "Top 5 Markets by Qualified Listener Proportion",
@@ -30,7 +30,7 @@ DEFINITIONS = {
     "total_listeners": "Unique listeners who streamed any music in the selected listener market "
                        "during the selected reporting year.",
 }
-DEFAULT_METRIC = "penetration"
+DEFAULT_METRIC = "total_listeners"
 
 
 def fmt(metric, v):
