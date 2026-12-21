@@ -2,7 +2,7 @@
 
 Every view (map, Top 5, genre bar, timeline, insight) gets its numbers from the
 functions in this file, so one (artist country, year, listener country, genre)
-selection always gives the same numbers everywhere. See docs/DATA_LOGIC_NOTE.md.
+selection always gives the same numbers everywhere. Metric definitions are in README.md.
 
 The database is read ONCE at start-up into one table of streaming events.
 """

@@ -1,21 +1,11 @@
-# PPDS Group 7 – Annual Global Music Market Review
+# Annual Global Music Market Review (PPDS Team 7)
 
-**User:** management of an international music company that manages artists from South Korea, Japan, Taiwan, Vietnam, the US and the UK.
-**Decision (yearly review):** which artist country's music to promote, in which overseas markets, with which genre, and when.
+**Team 7:** David, Rika, Kenzion. Programming for Data-driven Systems, NTHU, Fall 2026.
 
-| View | Question | Owner | File |
-|---|---|---|---|
-| Map + Top 5 | **Where** is the music popular? | David | `final/map_view.py` |
-| Genre bar chart | **What** genres are popular there? | Rika | `final/genre_bar.py` |
-| Timeline | **When** is streaming highest? | Kenzion | `final/monthly_timeline.py` |
-| Key insight | **What does it mean?** | team | `final/app.py` |
-
-`final/app.py` puts everything together. Shared numbers come from `final/data_logic.py`.
-Choose Artist Country + Year → click a country on the map (or a Top 5 card) → click a genre → click a month.
-Definitions are in [docs/DATA_LOGIC_NOTE.md](docs/DATA_LOGIC_NOTE.md), and the change history is in [CHANGELOG.md](CHANGELOG.md).
+**User and decision.** An international music company manages artists from six countries (South Korea, Japan, Taiwan, Vietnam, the US and the UK). Once a year, its regional manager for international growth reviews global listening data and decides which artist country's music to promote, in which overseas market, with which genre, and when. Every number is counted inside one selected year (2024, 2025, or 2026 year to date; data ends 28 Nov 2026).
 
 ## Run locally
-Needs Python 3.11 or newer (tested with 3.13). Run these from the project folder (the folder with this README):
+Needs Python 3.11 or newer (tested with 3.13). Run these from this folder:
 ```bash
 pip install -r requirements.txt
 python final/app.py
@@ -24,39 +14,57 @@ Then open http://127.0.0.1:8050 in a browser. Stop the app with Ctrl+C.
 The database `data/spotify_dashboard.db` is included, so nothing else needs to be downloaded.
 
 ## Deploy on Render
-New Web Service from this GitHub repository, language Python:
+New Web Service from this repository, language Python.
 - Build command: `pip install -r requirements.txt`
 - Start command: `gunicorn --chdir final app:server`
 
 Render reads the Python version from `.python-version` (3.13).
 
-## Folders
-| Folder | Content |
+## Files
+| Path | Content |
 |---|---|
-| `final/` | the final code: `app.py`, the 3 views, `data_logic.py` (all calculations), `theme.py` + `assets/style.css` (look) |
-| `data/` | `spotify_dashboard.db` (SQLite, 5 tables) |
-| `scripts/` | `generate_data.py`, which rebuilds the database |
-| `sql/` | SQL queries to verify the numbers on screen |
-| `docs/` | `DATA_LOGIC_NOTE.md`, screenshots (`dashboard_opening.png`, `dashboard_screenshot.png`) |
+| `final/app.py` | Starts the dashboard: header, global filters, layout, Key Insight |
+| `final/map_view.py` | Map + Top 5 markets (David) |
+| `final/genre_bar.py` | Genre bar chart (Rika) |
+| `final/monthly_timeline.py` | Timeline (Kenzion) |
+| `final/data_logic.py` | All calculations, shared by every view |
+| `final/theme.py`, `final/assets/style.css` | Colours, fonts and layout |
+| `data/spotify_dashboard.db` | SQLite database (Country, Artist, Song, Listener, Streaming) |
+
+## How to use the dashboard
+**Stage 1: Opening view (choose where to look).** Only the header, map metric, Top 5 and map are shown.
+1. Choose **Artist Country** and **Year** at the top (default South Korea, 2025). **Reset All** returns to this view.
+2. Choose a **map metric**. The "i" icon next to each metric shows its definition.
+3. **Click a country on the map or a Top 5 card.** This is the only way to open the market view.
+
+**Stage 2: Market view (explore what and when).** The genre chart, timeline and Key Insight appear.
+1. The selected market has a red outline on the map. Click another country or card to switch.
+2. **Click a genre bar** to filter the timeline and Key Insight to that genre. Click it again, or Clear genre, to undo.
+3. **Click a month bar** to see that month day by day. Back to Monthly Chart returns.
+4. The **Key Insight** sums up the selection in one sentence.
+
+Changing Artist Country or Year clears the selected market and genre. Hover any chart to see the counts behind each value.
+
+## Metrics
+| Question | View | Metric |
+|---|---|---|
+| Where is this music popular? | Map + Top 5 | **Total Active Listener (Market Size)**: unique listeners of any music in the market in the year (does not change with Artist Country) |
+| | | **Artist-Country Reach Rate (%)**: listeners with at least 1 stream of music from the artist country ÷ Total Active Listeners × 100 |
+| | | **Total Qualified Listener (Fan)**: listeners with 8 or more streams of music from the artist country within the selected year (not added up across years) |
+| | | **Artist-Country Qualified Listener Rate (%)**: Qualified Listeners ÷ artist-country listeners × 100 (N/A if no one listened) |
+| What do listeners there play? | Genre bar | **Genre Share (%)**: share of streams by genre |
+| When do they listen most? | Timeline | **Total Streams** (bars), **Unique Listeners** (line), peak month and peak day |
+| What does it mean? | Key Insight | One summary sentence with the numbers above |
+
+Example check (South Korea music in Vietnam, 2025): 150 active listeners, 114 artist-country listeners (Reach Rate 76.0%), 68 qualified listeners (Qualified Listener Rate 59.6%); peak month July with 185 streams.
 
 ## Data
 | Table | Rows | Source |
 |---|---|---|
-| Country | 30 | ISO-3 codes |
-| Artist | 506 | REAL artists, from Kaggle "Top Spotify Songs in 73 Countries" |
-| Song | 2,447 | REAL songs: chart file + Kaggle "30000 Spotify Songs" |
-| Listener | 3,480 | synthetic |
-| Streaming | 547,228 | synthetic, Jan 2024 – Nov 2026 |
+| Country | 30 | ISO-3 country codes and regions |
+| Artist | 506 | Real artists, Kaggle [Top Spotify Songs in 73 Countries](https://www.kaggle.com/datasets/asaniczka/top-spotify-songs-in-73-countries-daily-updated) |
+| Song | 2,447 | Real songs, the file above + Kaggle [30000 Spotify Songs](https://www.kaggle.com/datasets/joebeachcapital/30000-spotify-songs) |
+| Listener | 3,480 | Synthetic |
+| Streaming | 547,228 | Synthetic, January 2024 to 28 November 2026 |
 
-Rebuild the database: `python scripts/generate_data.py universal_top_spotify_songs.csv spotify_songs.csv data/spotify_dashboard.db csv`
-(The two Kaggle files are too large for the repo, so download them from Kaggle.)
-
-### Assumptions
-- **Annual Qualified Listener:** a listener with 8 or more streams of music from the selected artist country **within the selected year** (not added up across years). 2026 = year to date (data ends 28 Nov 2026).
-- **Artist home country:** hand-labelled for big global artists (the `MANUAL` list in `generate_data.py`). Other artists get the country where they chart the most. Artists from countries outside our 30 are left out.
-- **Genre:** taken from Kaggle "30000 Spotify Songs" when the artist is in it. Otherwise it is estimated from audio features (speechiness → rap, energy + danceability → edm, …). Artists from Latin countries are labelled latin.
-- **Listeners and streams are synthetic.** They follow a built-in story, and songs that really charted in a country are picked more often there.
-- **Stream times:** the listener's local time.
-
-### Check values
-`sql/verify_annual_review.sql` (South Korea music, Vietnam, 2025): market size 150, artist-country listeners 114 (reach rate 76.0 %), qualified 68 (qualified listener rate 59.6 %), 1,003 streams, Pop 841 (83.8 %), peak month July (185 streams), peak day 6 Jun 2025 (15 streams).
+**Limitations.** Listener accounts and plays are synthetic, so insights only show simulated demand. An artist's home country was labelled by us based on their popularity in a specific country. 2026 data is year to date.
