@@ -1,4 +1,4 @@
-"""View 1 · WHERE (David) — Annual Global Music Market Review
+"""View 1: WHERE (David) — Annual Global Music Market Review
 Question: How big is each listener market, and how well does music from the selected artist country perform there?
 
 Map metric (this view only), two groups:
