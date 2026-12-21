@@ -1,4 +1,4 @@
-# Data Logic Note · Annual Global Music Market Review
+# Data Logic Note: Annual Global Music Market Review
 
 All numbers come from one file, `final/data_logic.py`. The database is read once into one table of
 streaming events (listener country, artist country, genre, listener, date). Every view filters this
@@ -75,14 +75,14 @@ Four map metrics, all inside the selected year, one row per listener country (`m
 - Changing Artist Country or Year clears the selected country and genre (no old selection survives).
 - **Reset All** returns everything to the opening state.
 
-## Check values (South Korea music · Vietnam · 2025)
+## Check values (South Korea music, Vietnam, 2025)
 `sql/verify_annual_review.sql` recomputes these directly in SQLite:
 
 | Item | Value |
 |---|---|
 | Market size / artist-country listeners / qualified | 150 / 114 / 68 |
-| Reach rate · qualified listener rate | 114 / 150 = **76.0 %** · 68 / 114 = **59.6 %** |
+| Reach rate and qualified listener rate | 114 / 150 = **76.0 %**, 68 / 114 = **59.6 %** |
 | Total streams | 1,003 |
 | Pop | 841 streams = **83.8 %** |
-| Peak month | July · 185 streams (81 unique listeners) |
-| Peak day | 6 June 2025 · 15 streams |
+| Peak month | July, 185 streams (81 unique listeners) |
+| Peak day | 6 June 2025, 15 streams |

@@ -1,4 +1,4 @@
-"""View 3 · WHEN (Kenzion) — Annual Global Music Market Review
+"""View 3: WHEN (Kenzion) — Annual Global Music Market Review
 Question: When does music from the selected artist country receive the highest
 streaming activity in the selected listener market?
 

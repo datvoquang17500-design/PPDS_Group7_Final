@@ -1,6 +1,12 @@
 # Changelog
 
-## 2026-12-19 · Map metrics: market size vs artist-country performance
+## 2026-12-21: Ready for submission and Render
+- requirements.txt pins the tested versions (dash 4.5.2, pandas 3.1.2, plotly 7.2.0, gunicorn 27.0.1); `.python-version` = 3.13 for Render.
+- README: clearer local run steps and Render settings.
+- Screenshots in docs/ retaken from the current version (opening view and market view).
+- Removed the "·" separators from docs and file headers.
+
+## 2026-12-19: Map metrics: market size vs artist-country performance
 - Four map metrics in two groups. **Market size**: Total Active Listener (Market Size), listeners of any music, the same for every artist country (default, also after Reset All). **Artist-country performance**: Artist-Country Reach Rate, Total Qualified Listener (Fan), Artist-Country Qualified Listener Rate.
 - Replaces "Qualified Listener Proportion" (Qualified ÷ all active listeners). That value still equals Reach Rate × Qualified Listener Rate (South Korea × Vietnam 2025: 76.0 % × 59.6 % = 45.3 %).
 - Legend title, number format and colour range follow the selected metric (counts: count scale; rates: fixed 0–100 %).
@@ -13,12 +19,12 @@
 - Right-hand charts a little larger (genre 240 px, timeline 268 px; columns 1.5 : 1) so both sides end level; peak label near a chart edge opens inwards.
 - (i) tooltips use the agreed definitions; DATA_LOGIC_NOTE, README and the SQL check updated.
 
-## 2026-12-19 · Small refinements after final testing
+## 2026-12-19: Small refinements after final testing
 - Key Insight now shows the number of streams for the peak month and the peak day, e.g. "peaked in July (185 streams) ... on 6 June 2025 (15 streams)".
 - Default map metric is now Total Active Listeners, the first option (order stays Total Active Listeners, Total Qualified Listeners, Qualified Listener Proportion).
 - Removed the 30-listener minimum (MIN_LISTENERS). Every listener country has at least 50 active listeners in every year, so it never changed the map or Top 5. Only the artist's home market stays unranked.
 
-## 2026-12-18 · Changes after user testing
+## 2026-12-18: Changes after user testing
 - "Penetration" renamed to **Qualified Listener Proportion** everywhere (map metric, legend, hover, Top 5 label, Key Insight now says "% of total active listeners"). Calculation unchanged.
 - The meaning of a qualified listener is now shown under the map title, with the selected artist country and year, before the metric buttons and their formulas.
 - Selected country on the map has a red outline so it stands out from the green fill.
@@ -28,7 +34,7 @@
 - Key Insight says "% of total active listeners"; KPI label "Total active listeners".
 - Map metric buttons: clicking the dot now works the same as clicking the text (custom dot; the native one did not react in some browsers).
 
-## 2026-12-16 · Microcopy and clarity refinement
+## 2026-12-16: Microcopy and clarity refinement
 - Map: one-line hint under the title, dynamic "Top 5 Markets by …" label, metric renamed to Total Active Listeners, and an (i) tooltip with the definition beside each metric.
 - Genre: subtitle "Share of total streams by genre. Select a genre to explore its streaming trend." plus a Genre Share tooltip. Clear genre sits on the subtitle row, like Back to Monthly Chart.
 - Timeline: monthly / daily subtitles, one tooltip for Total Streams, Unique Listeners (counted per period) and Peak; peak label "Peak streaming in July: 158 streams."
@@ -36,7 +42,7 @@
 - Smaller screens: columns stack, filters and Top 5 cards wrap, no horizontal scrolling.
 - Data logic unchanged.
 
-## 2026-12-16 · Polish after David's review
+## 2026-12-16: Polish after David's review
 - Chart titles written as full phrases without "·" separators (for example "Monthly streaming trend of Pop music from South Korea in Vietnam in 2025"). Peak label, notes and footer rewritten as sentences.
 - Green accent borders removed from all blocks; Top 5 cards and buttons have no borders.
 - Smoother change from the map-only view to the three-chart view (fade and slide-in animation).
@@ -44,7 +50,7 @@
 - Map fills its card: the map keeps the world-map shape at any width, the legend sits over the empty South Pacific, and the side-by-side view trims empty Pacific edges. Both columns end on the same line.
 - Daily timeline axis fixed (no empty space before 1st of the month).
 
-## 2026-12-16 · Redesign: Annual Global Music Market Review
+## 2026-12-16: Redesign: Annual Global Music Market Review
 
 ### Business framing
 - New title **Annual Global Music Market Review** and subtitle *Understanding global music demand to support annual artist-country promotion decisions.*

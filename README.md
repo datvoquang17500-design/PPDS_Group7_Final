@@ -12,17 +12,23 @@
 
 `final/app.py` puts everything together. Shared numbers come from `final/data_logic.py`.
 Choose Artist Country + Year → click a country on the map (or a Top 5 card) → click a genre → click a month.
-Definitions: [docs/DATA_LOGIC_NOTE.md](docs/DATA_LOGIC_NOTE.md) · changes: [CHANGELOG.md](CHANGELOG.md).
+Definitions are in [docs/DATA_LOGIC_NOTE.md](docs/DATA_LOGIC_NOTE.md), and the change history is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Run locally
+Needs Python 3.11 or newer (tested with 3.13). Run these from the project folder (the folder with this README):
 ```bash
 pip install -r requirements.txt
-python final/app.py         # open http://127.0.0.1:8050
+python final/app.py
 ```
+Then open http://127.0.0.1:8050 in a browser. Stop the app with Ctrl+C.
+The database `data/spotify_dashboard.db` is included, so nothing else needs to be downloaded.
 
 ## Deploy on Render
+New Web Service from this GitHub repository, language Python:
 - Build command: `pip install -r requirements.txt`
 - Start command: `gunicorn --chdir final app:server`
+
+Render reads the Python version from `.python-version` (3.13).
 
 ## Folders
 | Folder | Content |
@@ -53,4 +59,4 @@ Rebuild the database: `python scripts/generate_data.py universal_top_spotify_son
 - **Stream times:** the listener's local time.
 
 ### Check values
-`sql/verify_annual_review.sql` (South Korea music · Vietnam · 2025): market size 150, artist-country listeners 114 (reach rate 76.0 %), qualified 68 (qualified listener rate 59.6 %), 1,003 streams, Pop 841 (83.8 %), peak month July (185 streams), peak day 6 Jun 2025 (15 streams).
+`sql/verify_annual_review.sql` (South Korea music, Vietnam, 2025): market size 150, artist-country listeners 114 (reach rate 76.0 %), qualified 68 (qualified listener rate 59.6 %), 1,003 streams, Pop 841 (83.8 %), peak month July (185 streams), peak day 6 Jun 2025 (15 streams).

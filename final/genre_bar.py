@@ -1,4 +1,4 @@
-"""View 2 · WHAT (Rika) — Annual Global Music Market Review
+"""View 2: WHAT (Rika) — Annual Global Music Market Review
 Question: Which genres of music from the selected artist country are most popular
 among listeners in the selected country?
 
