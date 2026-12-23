@@ -1,7 +1,7 @@
 # Annual Global Music Market Review (PPDS Team 7)
 
 ## Run locally
-Requires Python 3.11 or newer.
+Requires Python 3.11 or newer (Render uses 3.13, set in `.python-version`).
 
 ```bash
 pip install -r requirements.txt

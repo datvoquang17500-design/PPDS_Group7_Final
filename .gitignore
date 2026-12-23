@@ -1,3 +1,4 @@
+# Files Git should not upload
 __pycache__/
 *.pyc
 .venv/
