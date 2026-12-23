@@ -6,7 +6,7 @@ Question: WHERE is our artist country's music popular -> WHAT genres -> WHEN -> 
 Shared state (one place, used by every view):
   artist-cc (dropdown), year (dropdown), selected-cc (store), selected-genre (store)
 Map only: map-metric (store, set by the two metric radio groups). Timeline only: timeline-month (store, None = monthly view).
-Clear All resets everything to the opening state.
+Reset All returns everything to the opening state.
 
 Run:    python final/app.py      then open http://127.0.0.1:8050
 Render: gunicorn --chdir final app:server
